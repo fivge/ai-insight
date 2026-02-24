@@ -2,7 +2,7 @@
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "ai-insight",
 	"main": "src/index.ts",
-	"compatibility_date": "2026-02-24"
+	"compatibility_date": "2026-02-24",
 	// "compatibility_flags": [
 	//   "nodejs_compat"
 	// ],
@@ -21,18 +21,21 @@
 	//     "bucket_name": "my-bucket"
 	//   }
 	// ],
-	// "d1_databases": [
-	//   {
-	//     "binding": "MY_DB",
-	//     "database_name": "my-database",
-	//     "database_id": ""
-	//   }
-	// ],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "ai-insight-d1",
+			"database_id": "86809799-0a0b-4a54-bba2-47444cd0f5b3"
+		}
+	],
 	// "ai": {
 	//   "binding": "AI"
 	// },
 	// "observability": {
 	//   "enabled": true,
 	//   "head_sampling_rate": 1
-	// }
+	// },
+	"dev": {
+		"port": 3001
+	}
 }

@@ -1,21 +1,40 @@
-```txt
-npm install
-npm run dev
+# AI insight
+
+## quick start
+
+```bash
+bun i
+
+bun dev
+
+bun run deplop
 ```
 
-```txt
-npm run deploy
+## env
+
+### `Bindings` type
+
+```bash
+bun run cf-typegen
 ```
 
-[For generating/synchronizing types based on your Worker configuration run](https://developers.cloudflare.com/workers/wrangler/commands/#types):
+<https://hono.dev/docs/helpers/factory>
 
-```txt
-npm run cf-typegen
+## db
+
+```bash
+# local
+bunx wrangler d1 execute DB --local --file=./db/demo.sql
+bunx wrangler d1 execute DB --local --command="SELECT * FROM Customers"
+
+# remote
+bunx wrangler d1 execute DB --remote --file=./db/demo.sql
 ```
 
-Pass the `CloudflareBindings` as generics when instantiation `Hono`:
+```bash
+# delete db
+bunx wrangler d1 delete DB
 
-```ts
-// src/index.ts
-const app = new Hono<{ Bindings: CloudflareBindings }>()
+# delete worker
+bunx wrangler delete ai-insight
 ```

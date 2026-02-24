@@ -1,0 +1,16 @@
+@url = http://127.0.0.1:3001/api/insights
+
+
+###
+GET {{url}}/
+
+###
+POST {{url}}/
+Content-Type: application/json
+
+{
+    "title": "a title",
+    "prompt_context": "prompt_context",
+    "ai_content": "ai_content",
+    "tags": ["foo", "bar"]
+}
