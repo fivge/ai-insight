@@ -14,3 +14,6 @@ Content-Type: application/json
     "ai_content": "ai_content",
     "tags": ["foo", "bar"]
 }
+
+###
+GET {{url}}/user

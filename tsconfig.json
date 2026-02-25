@@ -9,7 +9,8 @@
 		"jsx": "react-jsx",
 		"jsxImportSource": "hono/jsx",
 		"paths": {
-			"@core/*": ["./src/core/*"]
+			"@core/*": ["./src/core/*"],
+			"@db/*": ["./src/db/*"]
 		}
 	}
 }

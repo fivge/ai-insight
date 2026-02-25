@@ -25,7 +25,8 @@
 		{
 			"binding": "DB",
 			"database_name": "ai-insight-d1",
-			"database_id": "86809799-0a0b-4a54-bba2-47444cd0f5b3"
+			"database_id": "86809799-0a0b-4a54-bba2-47444cd0f5b3",
+			"migrations_dir": "drizzle"
 		}
 	],
 	// "ai": {

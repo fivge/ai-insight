@@ -4,15 +4,21 @@
 	"scripts": {
 		"dev": "wrangler dev",
 		"deploy": "wrangler deploy --minify",
+		"db:generate": "bunx drizzle-kit generate",
+		"db:migrate:local": "bunx wrangler d1 migrations apply DB --local",
+		"db:migrate:remote": "bunx drizzle-kit migrate",
 		"cf-typegen": "wrangler types --env-interface CloudflareBindings"
 	},
 	"dependencies": {
+		"dotenv": "^17.3.1",
+		"drizzle-orm": "^0.45.1",
 		"hono": "^4.12.2",
 		"nanoid": "^5.1.6"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.4.4",
 		"@cloudflare/workers-types": "^4.20260303.0",
+		"drizzle-kit": "^0.31.9",
 		"wrangler": "^4.4.0"
 	}
 }
