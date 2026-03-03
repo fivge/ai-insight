@@ -1,6 +1,4 @@
 import { honoFactory } from "@core/factory";
-import { users } from "@db/schema";
-import { drizzle } from "drizzle-orm/d1";
 import { nanoid } from "nanoid";
 
 const insights = honoFactory.createApp();
@@ -124,12 +122,6 @@ insights.post("/", async (c) => {
   } catch (e: any) {
     return c.json({ success: false, error: e.message }, 500);
   }
-});
-
-insights.get("/user", async (c) => {
-  const db = drizzle(c.env.DB);
-  const result = await db.select().from(users).all();
-  return c.json({ foo: "bar", result });
 });
 
 export { insights };

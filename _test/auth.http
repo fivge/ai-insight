@@ -1,0 +1,10 @@
+@url = http://127.0.0.1:3001/api/auth
+
+
+###
+POST {{url}}/sign-up/email
+Content-Type: application/json
+
+{
+
+}
