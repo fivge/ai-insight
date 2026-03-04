@@ -7,6 +7,10 @@ const insights = honoFactory.createApp();
  * 核心接口 1：获取灵感列表 (支持瀑布流分页与标签过滤)
  */
 insights.get("/", async (c) => {
+  const user = c.get("user");
+  const session = c.get("session");
+  console.log("********** get /", session, user);
+
   const db = c.env.DB;
   const limit = parseInt(c.req.query("limit") || "20", 10);
   const offset = parseInt(c.req.query("offset") || "0", 10);

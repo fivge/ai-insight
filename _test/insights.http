@@ -1,12 +1,18 @@
 @url = http://127.0.0.1:3001/api/insights
-
+@token = 
 
 ###
 GET {{url}}/
 
 ###
+GET {{url}}/
+Authorization: Bearer {{token}}
+
+
+###
 POST {{url}}/
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
     "title": "a title",
@@ -14,6 +20,3 @@ Content-Type: application/json
     "ai_content": "ai_content",
     "tags": ["foo", "bar"]
 }
-
-###
-GET {{url}}/user

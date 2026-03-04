@@ -11,7 +11,9 @@
 		"paths": {
 			"@/*": ["./src/*"],
 			"@core/*": ["./src/core/*"],
-			"@db/*": ["./src/db/*"]
+			"@common/*": ["./src/common/*"],
+			"@db/*": ["./src/db/*"],
+			"@middleware/*": ["./src/middleware/*"]
 		}
 	}
 }
