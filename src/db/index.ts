@@ -5,5 +5,5 @@ import type { HonoEnv } from "@/types";
 
 export const getDb = (c: Context<HonoEnv>) => {
 	//   return drizzle(c.env.DB, { schema });
-	return drizzle(c.env.DB);
+	return drizzle(c.env.DB, { casing: "snake_case" });
 };

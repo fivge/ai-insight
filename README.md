@@ -94,6 +94,7 @@ app.get("/user", async (c) => {
 1. update config
 2. generate ORM schema
 3. update db
+4. snake case mapping
 
 > create secret
 
@@ -107,7 +108,7 @@ openssl rand -base64 32
 
 ```bash
 bun better-auth-gen-schema
-#
+# or
 bunx --bun auth generate --config src/core/auth/config.cli.ts --output ./src/db/schema/auth-schema.ts --yes
 ```
 
@@ -115,3 +116,11 @@ bunx --bun auth generate --config src/core/auth/config.cli.ts --output ./src/db/
 bunx --bun auth@latest generate --config src/core/auth/auth-config.ts --output ./src/db/schema/
 bunx --bun auth generate --config src/core/auth/config.cli.ts --output ./src/db/schema/auth-schema.ts
 ```
+
+> snake case mapping
+
+```bash
+bun run scripts/generate-mapping.ts
+```
+
+update `src/core/auth/index.ts`

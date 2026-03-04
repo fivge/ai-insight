@@ -16,8 +16,10 @@ app.use(
 	}),
 );
 
-app.on(["GET", "POST"], "/*", (c) => {
-	return auth(c).handler(c.req.raw);
+app.on(["GET", "POST"], "/*", async (c) => {
+	const res = await auth(c).handler(c.req.raw);
+	res.headers.delete("set-cookie");
+	return res;
 });
 
 export { app as auth };

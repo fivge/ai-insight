@@ -1,10 +1,32 @@
 @url = http://127.0.0.1:3001/api/auth
 
 
+### sign-in
+POST {{url}}/sign-in/email
+Content-Type: application/json
+
+{
+    "email": "demo@0x64.in",
+    "password": "passwd1234!"
+}
+
 ###
+POST {{url}}/sign-in/username
+Content-Type: application/json
+
+{
+    "username": "demo",
+    "password": "passwd1234!"
+}
+
+
+
+### sign-up
 POST {{url}}/sign-up/email
 Content-Type: application/json
 
 {
-
+    "email": "demo@0x64.in",
+    "name": "demo",
+    "password": "passwd1234!"
 }

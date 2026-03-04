@@ -1,5 +1,5 @@
 import type { BetterAuthOptions } from "better-auth";
-import { username } from "better-auth/plugins";
+import { bearer, username } from "better-auth/plugins";
 
 /**
  * Custom options for Better Auth
@@ -10,5 +10,5 @@ export const betterAuthOptions: BetterAuthOptions = {
 	emailAndPassword: {
 		enabled: true,
 	},
-	plugins: [username()],
+	plugins: [username(), bearer()],
 };
