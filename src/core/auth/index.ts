@@ -6,7 +6,7 @@ import { betterAuthOptions } from "./options";
 export const auth = (c: Context<HonoEnv>) =>
 	betterAuth({
 		...betterAuthOptions,
-		// database: drizzleAdapter(getDb(c), {
+		// database: drizzleAdapter(drizzle(c.env.DB, { casing: "snake_case" }), {
 		// 	provider: "sqlite",
 		// 	schema: schema,
 		// }),

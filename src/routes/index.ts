@@ -1,14 +1,14 @@
 import { honoFactory } from "@core/factory";
-import { bearerAuthMiddle } from "@/common/middleware";
+import { bearerAuthMiddle, dbMiddle } from "@/common/middleware";
 import { auth } from "./auth";
-import { insights } from "./insights";
+import { ideasRouter } from "./ideas";
 
 const routes = honoFactory.createApp().basePath("/api");
 
 routes.route("/auth", auth);
 
-routes.use("/insights/*", bearerAuthMiddle);
+routes.use("/ideas/*", bearerAuthMiddle, dbMiddle);
 
-routes.route("/insights", insights);
+routes.route("/ideas", ideasRouter);
 
 export { routes };

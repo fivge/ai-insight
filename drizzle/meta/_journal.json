@@ -15,6 +15,13 @@
       "when": 1772530152817,
       "tag": "0001_foamy_makkari",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1779177352864,
+      "tag": "0002_cuddly_santa_claus",
+      "breakpoints": true
     }
   ]
 }

@@ -54,7 +54,10 @@ bunx wrangler d1 execute DB --remote --file=./db/demo.sql
 ```
 
 ```bash
-# delete db
+# delete db local
+rm -rf .wrangler/state/v3/d1
+
+# delete db remote
 bunx wrangler d1 delete DB
 
 # delete worker
@@ -124,3 +127,9 @@ bun run scripts/generate-mapping.ts
 ```
 
 update `src/core/auth/index.ts`
+
+## 0x06 upgrade
+
+```bash
+bun x auth upgrade
+```

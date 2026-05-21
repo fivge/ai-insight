@@ -1,0 +1,18 @@
+@url = http://127.0.0.1:3001/api/ideas
+@token = 
+
+###
+GET {{url}}/
+
+###
+GET {{url}}/
+Authorization: Bearer {{token}}
+
+###
+POST {{url}}/
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    
+}

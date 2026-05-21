@@ -1,3 +1,4 @@
+/// <reference types="bun" />
 /**
  * Better Auth CLI configuration file
  *
