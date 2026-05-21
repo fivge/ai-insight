@@ -131,8 +131,8 @@ src/
 
 | 类型              | 风格            | 示例                              |
 | ----------------- | --------------- | --------------------------------- |
-| 路由实例          | camelCase       | `ideasRouter`, `authRouter`       |
-| 中间件            | camelCase       | `bearerAuthMiddle`, `dbMiddle`    |
+| 路由实例          | camelCase       | `ideasApp`, `authApp`             |
+| 中间件            | camelCase       | `authMiddleware`, `dbMiddleware`  |
 | Schema 表名       | camelCase       | `ideas`, `user`, `session`        |
 | 常量              | UPPER_SNAKE     | `PAGE_SIZE`, `PAGE_INDEX`         |
 | 类型/接口         | PascalCase      | `HonoEnv`                        |
@@ -203,8 +203,8 @@ export const honoFactory = createFactory<HonoEnv>()
 
 ```ts
 // src/routes/index.ts
-routes.route('/auth', auth)
-routes.route('/ideas', ideasRouter)
+routes.route('/auth', authApp)
+routes.route('/ideas', ideasApp)
 ```
 
 ### 4.4 若需要 RPC 特性，使用方法链
@@ -227,16 +227,16 @@ export type AppType = typeof app
 
 ### 4.6 善用内置中间件
 
-推荐在入口添加的中间件：
+项目已挂载以下内置中间件：
 
 ```ts
-import { logger } from 'hono/logger'        // 请求日志
-import { secureHeaders } from 'hono/secure-headers'  // 安全头
-import { requestId } from 'hono/request-id'  // 请求 ID
+import { logger } from "hono/logger"; // 请求日志
+import { secureHeaders } from "hono/secure-headers"; // 安全头
+import { requestId } from "hono/request-id"; // 请求 ID
 
-app.use(logger())
-app.use(secureHeaders())
-app.use(requestId())
+app.use(requestId());
+app.use(logger());
+app.use(secureHeaders());
 ```
 
 ---
@@ -327,11 +327,11 @@ Response ← Logger ← CORS ← Auth ← DB ← Handler
 const routes = honoFactory.createApp().basePath('/api')
 
 // 先挂载不需要认证的路由
-routes.route('/auth', auth)
+routes.route('/auth', authApp)
 
 // 需要认证的路由，先注册中间件
-routes.use('/ideas/*', bearerAuthMiddle, dbMiddle)
-routes.route('/ideas', ideasRouter)
+routes.use('/ideas/*', authMiddleware, dbMiddleware)
+routes.route('/ideas', ideasApp)
 
 export { routes }
 ```
@@ -346,14 +346,14 @@ export { routes }
 // src/routes/tags/index.ts
 import { honoFactory } from '@core/factory'
 
-const tagsRouter = honoFactory.createApp()
+const tagsApp = honoFactory.createApp()
 
-tagsRouter.get('/', (c) => {
+tagsApp.get('/', (c) => {
   // ...
   return c.json({ success: true, data: [] })
 })
 
-export { tagsRouter }
+export { tagsApp }
 ```
 
 ### 7.3 路由文件保持精简
@@ -562,8 +562,7 @@ tests/
 }
 ```
 
-> ⚠️ 注意：`@middleware/*` 在 `tsconfig.json` 中有定义但实际目录在 `src/common/middleware/`，
-> 建议移除 `@middleware/*` 别名（因为可以用 `@common/middleware/`），或将 middleware 提升为顶层目录。
+> ⚠️ 注意：已移除原冗余的 `@middleware/*` 别名，统一通过 `@common/middleware/*` 访问。
 
 ### 12.3 Git Hooks（建议添加）
 
@@ -586,21 +585,11 @@ pre-commit:
 
 ### 🔴 高优先级
 
-#### 13.1 `types.ts` 中的占位变量
+#### 13.1 [已解决] `types.ts` 中的占位变量
 
-```ts
-// 当前
-Variables: { foo: string }
+**已完成重构**：删除了 `foo`/`bar` 占位符，并将分散在 `bearer-auth.ts`、`db.ts` 和 `types.ts` 中的 `ContextVariableMap` 统一收敛至 `HonoEnv.Variables`。所有中间件与路由通过 Factory 共享 `HonoEnv` 类型，消除了全局类型污染。
 
-declare module 'hono' {
-  interface ContextVariableMap { bar: string }
-}
-```
-
-**问题**：`foo` 和 `bar` 是初始模板遗留的占位符，没有实际用途，且 `ContextVariableMap` 的扩展分散在多个文件中。
-
-**建议**：将所有 Variables 在 `HonoEnv` 中统一定义，移除占位符：
-
+重构后的全局 `HonoEnv`：
 ```ts
 export type HonoEnv = {
   Bindings: CloudflareBindings
@@ -612,46 +601,33 @@ export type HonoEnv = {
 }
 ```
 
-#### 13.2 Auth 路由的 CORS origin 硬编码
+#### 13.2 [已解决] Auth 路由的 CORS origin 硬编码
 
+**已完成优化**：已在 `authApp.ts` 中将 CORS 动态重构为从 `c.env.CORS_ORIGIN` 读取。
+
+重构后的 CORS 挂载方式：
 ```ts
-// src/routes/auth/index.ts
-cors({ origin: 'http://localhost:3001' })
+authApp.use("/api/auth/*", async (c, next) => {
+  const corsMiddleware = cors({
+    origin: c.env.CORS_ORIGIN || "http://localhost:3001",
+    allowHeaders: ["Content-Type", "Authorization"],
+    allowMethods: ["POST", "GET", "OPTIONS"],
+    exposeHeaders: ["Content-Length"],
+    maxAge: 600,
+    credentials: true,
+  });
+  return corsMiddleware(c, next);
+});
 ```
 
-**建议**：从环境变量读取：
-
-```ts
-app.use('/api/auth/*', (c, next) => {
-  return cors({
-    origin: c.env.CORS_ORIGIN || 'http://localhost:3001',
-    // ...
-  })(c, next)
-})
-```
-
-#### 13.3 Auth 实例每次请求都重新创建
+#### 13.3 [暂缓处理] Auth 实例每次请求都重新创建
 
 ```ts
 // 每次请求都会 new betterAuth({...})
 const res = await auth(c).handler(c.req.raw)
 ```
 
-**问题**：`betterAuth()` 在每次请求时重新实例化，存在性能开销。
-
-**建议**：考虑使用 WeakMap 或请求级缓存来复用实例：
-
-```ts
-const authInstances = new WeakMap<object, ReturnType<typeof betterAuth>>()
-
-export const auth = (c: Context<HonoEnv>) => {
-  const key = c.env
-  if (!authInstances.has(key)) {
-    authInstances.set(key, betterAuth({ ... }))
-  }
-  return authInstances.get(key)!
-}
-```
+**说明**：当前确实存在每次请求重新实例化 `betterAuth` 的情况。为了避免引入过于复杂的缓存逻辑，目前暂时保留原样。后续在熟悉 Better Auth 并对其进行更全面优化时，可结合官方的最佳实践一并进行性能优化。
 
 ### 🟡 中优先级
 
@@ -663,61 +639,36 @@ app.use('/*', cors())  // 允许所有 origin
 
 **建议**：配置具体的 origin 列表，至少区分开发和生产环境。
 
-#### 13.5 缺少 Logger 和安全头中间件
+#### 13.5 [已解决] 缺少 Logger 和安全头中间件
 
-**建议**在入口添加：
+**已完成优化**：已在入口 `src/index.ts` 引入并挂载了 `requestId()`、`logger()` 和 `secureHeaders()` 中间件。
 
-```ts
-import { logger } from 'hono/logger'
-import { secureHeaders } from 'hono/secure-headers'
+#### 13.6 [已解决] `onError` 缺少 `c` 参数
 
-app.use(logger())
-app.use(secureHeaders())
-```
+**已完成优化**：已修复为 `app.onError((error, c) => { ... })` 签名并采用 `c.json()` 统一返回格式。同时，在 `src/routes/ideas/index.ts` 挂载了 `/error-demo` 接口用于错误捕获验证。
 
-#### 13.6 `onError` 缺少 `c` 参数
+#### 13.7 [已解决] 缺少 404 Not Found 处理
 
-```ts
-// 当前
-app.onError((error) => { ... })
+**已完成优化**：已在入口挂载了自定义的全局 `app.notFound((c) => { ... })` 处理函数，并统一以 JSON 格式返回 404。
 
-// Hono 签名
-app.onError((error, c) => {
-  console.error(error)
-  // 可以用 c.json() 返回统一格式
-  return c.json({ success: false, message: error.message }, 500)
-})
-```
+#### 13.8 [已解决] `worker-configuration.d.ts` 应加入 `.gitignore`
 
-#### 13.7 缺少 404 Not Found 处理
-
-```ts
-app.notFound((c) => {
-  return c.json({ success: false, message: 'Not Found' }, 404)
-})
-```
-
-#### 13.8 `worker-configuration.d.ts` 应加入 `.gitignore`
-
-该文件是自动生成的（424KB），不应提交到 Git。
+**已完成配置**：已在 `.gitignore` 中将其排除，防止 wrangler 生成的本地声明文件被提交。
 
 ### 🟢 低优先级 / 建议
 
-#### 13.9 README 小问题
+#### 13.9 [已解决] README 小问题
 
-- `bun run deplop` → 应为 `bun run deploy`
-- 章节编号重复：两个 `0x03`，缺少 `0x05`
+- 修正了 `bun run deplop` 拼写错误。
+- 修复了重复和缺失的章节编号，使其连续（`0x01` 至 `0x06`）。
 
 #### 13.10 `_test/` 目录命名
 
 - 建议改名为 `http/` 或 `requests/`（更语义化），或放到 `docs/http/` 目录
 
-#### 13.11 中间件命名更清晰
+#### 13.11 [已解决] 中间件命名更清晰
 
-- `bearerAuthMiddle` → `authMiddleware` 或 `requireAuth`
-- `dbMiddle` → `dbMiddleware` 或 `withDb`
-
-（这些不是错误，但命名更加语义化有助于新人理解）
+**已完成重构**：将 `bearerAuthMiddle` 更名为 `authMiddleware`，将 `dbMiddle` 更名为 `dbMiddleware`，使得整体命名规范更为地道和语义化。
 
 #### 13.12 添加 `strict: true` 说明
 
@@ -735,7 +686,7 @@ bun add @hono/zod-validator zod
 import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 
-ideasRouter.post('/',
+ideasApp.post('/',
   zValidator('json', z.object({
     content: z.string().min(1).max(5000),
     threadId: z.string().optional(),

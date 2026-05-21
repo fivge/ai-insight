@@ -2,9 +2,9 @@ import { honoFactory } from "@core/factory";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { ideas } from "@/db/schema/ideas-schema";
 
-const ideasRouter = honoFactory.createApp();
+const ideasApp = honoFactory.createApp();
 
-ideasRouter.get("/", async (c) => {
+ideasApp.get("/", async (c) => {
 	const db = c.get("db");
 	const user = c.get("user");
 
@@ -17,4 +17,8 @@ ideasRouter.get("/", async (c) => {
 	return c.json({ success: true, data: timelineRows });
 });
 
-export { ideasRouter };
+ideasApp.get("/error-demo", () => {
+	throw new Error("This is a demo error to test onError handler");
+});
+
+export { ideasApp };

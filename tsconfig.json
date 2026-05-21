@@ -13,8 +13,8 @@
 			"@/*": ["./src/*"],
 			"@core/*": ["./src/core/*"],
 			"@common/*": ["./src/common/*"],
-			"@db/*": ["./src/db/*"],
-			"@middleware/*": ["./src/middleware/*"]
+			"@db/*": ["./src/db/*"]
 		}
-	}
+	},
+	"exclude": ["node_modules", "dist", ".wrangler"]
 }

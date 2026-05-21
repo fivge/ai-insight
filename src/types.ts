@@ -1,13 +1,13 @@
+import type * as schema from "@db/schema";
+import type { Session, User } from "better-auth";
+import type { DrizzleD1Database } from "drizzle-orm/d1";
+
 export type HonoEnv = {
 	// * from `worker-configuration.d.ts`
 	Bindings: CloudflareBindings;
 	Variables: {
-		foo: string;
+		db: DrizzleD1Database<typeof schema>;
+		session: Session;
+		user: User;
 	};
 };
-
-declare module "hono" {
-	interface ContextVariableMap {
-		bar: string;
-	}
-}

@@ -4,9 +4,9 @@ dist/
 # dev
 .yarn/
 !.yarn/releases
-.vscode/*
-!.vscode/launch.json
-!.vscode/*.code-snippets
+# .vscode/*
+# !.vscode/launch.json
+# !.vscode/*.code-snippets
 .idea/workspace.xml
 .idea/usage.statistics.xml
 .idea/shelf
@@ -32,3 +32,4 @@ lerna-debug.log*
 
 # misc
 .DS_Store
+worker-configuration.d.ts

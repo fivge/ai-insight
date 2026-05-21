@@ -7,7 +7,7 @@ bun i
 
 bun dev
 
-bun run deplop
+bun run deploy
 ```
 
 ## 0x02 env
@@ -38,7 +38,7 @@ bun run cf-typegen
  "compatibility_flags": ["nodejs_compat"],
 ```
 
-## 0x03 db & ORM
+## 0x04 db & ORM
 
 ### 1. d1
 
@@ -86,7 +86,7 @@ app.get("/user", async (c) => {
 });
 ```
 
-## 0x04 middleware
+## 0x05 middleware
 
 ### 1. auth
 

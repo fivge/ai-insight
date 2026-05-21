@@ -1,10 +1,16 @@
 import { honoFactory } from "@core/factory";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
+import { logger } from "hono/logger";
+import { requestId } from "hono/request-id";
+import { secureHeaders } from "hono/secure-headers";
 import { routes } from "./routes";
 
 const app = honoFactory.createApp({ strict: false });
 
+app.use(requestId());
+app.use(logger());
+app.use(secureHeaders());
 app.use("/*", cors());
 
 app.get("/ping", (c) => {
@@ -13,19 +19,27 @@ app.get("/ping", (c) => {
 
 app.route("/", routes);
 
-app.onError((error) => {
+app.onError((error, c) => {
 	if (error instanceof HTTPException) {
 		return error.getResponse();
 	}
 
-	return new Response(
-		JSON.stringify({
+	return c.json(
+		{
 			success: false,
 			message: error.message || "Internal Server Error",
-		}),
-		{
-			status: 500,
 		},
+		500,
+	);
+});
+
+app.notFound((c) => {
+	return c.json(
+		{
+			success: false,
+			message: "Not Found",
+		},
+		404,
 	);
 });
 

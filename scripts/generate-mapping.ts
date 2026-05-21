@@ -1,5 +1,5 @@
-import * as fs from "fs";
-import * as path from "path";
+import * as fs from "node:fs";
+import * as path from "node:path";
 
 const SCHEMA_FILE_PATH = path.resolve(
 	process.cwd(),
@@ -11,7 +11,7 @@ function generateBetterAuthMapping() {
 
 	// 按照 'export const ' 分割代码块，方便逐个解析表
 	const sections = code.split("export const ");
-	const authConfig: Record<string, any> = {};
+	const authConfig: Record<string, unknown> = {};
 
 	for (const section of sections) {
 		// 匹配表定义: tableName = sqliteTable("db_name"
@@ -27,9 +27,9 @@ function generateBetterAuthMapping() {
 		// 匹配字段定义: camelCase: type("snake_case"
 		// 这个正则会精准抓取类似 emailVerified: integer("email_verified" 的结构
 		const fieldRegex = /^\s*(\w+):\s*\w+\(\s*"([^"]+)"/gm;
-		let fieldMatch;
+		let fieldMatch = fieldRegex.exec(section);
 
-		while ((fieldMatch = fieldRegex.exec(section)) !== null) {
+		while (fieldMatch !== null) {
 			const camelCaseName = fieldMatch[1];
 			const snakeCaseName = fieldMatch[2];
 
@@ -37,6 +37,7 @@ function generateBetterAuthMapping() {
 			if (camelCaseName !== snakeCaseName) {
 				fields[camelCaseName] = snakeCaseName;
 			}
+			fieldMatch = fieldRegex.exec(section);
 		}
 
 		authConfig[configKey] = {
