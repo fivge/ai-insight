@@ -255,18 +255,16 @@ export type HonoEnv = {
 }
 ```
 
-### 5.2 ContextVariableMap 扩展
+### 5.2 全局类型定义与扩展规范
 
-使用 `declare module "hono"` 扩展 Context 变量的类型（当前在 `bearer-auth.ts` 和 `db.ts` 中分散定义）。
+项目中的所有全局类型扩展均应存放在 [src/types.ts](../src/types.ts) 中，以保持类型定义集中、清晰，避免副作用分散在不同的业务文件中。
 
-**建议**：将所有 `ContextVariableMap` 扩展集中到 `src/types.ts`：
+#### 5.2.1 Context 变量扩展 (`c.get` / `c.set`)
+
+对于通过中间件注入并在请求生命周期中传递的上下文变量（如 `db`、`user`、`session`），统一通过 `HonoEnv.Variables` 类型进行定义。不依赖 `declare module "hono"` 扩展全局 `ContextVariableMap`：
 
 ```ts
 // src/types.ts
-import type { Session, User } from 'better-auth'
-import type { DrizzleD1Database } from 'drizzle-orm/d1'
-import type * as schema from '@/db/schema'
-
 export type HonoEnv = {
   Bindings: CloudflareBindings
   Variables: {
@@ -277,10 +275,18 @@ export type HonoEnv = {
 }
 ```
 
-这样做的好处：
-1. 类型定义集中，易于查找
-2. 不依赖 `declare module` 的全局副作用
-3. 通过 Factory 的 `HonoEnv` 传递，类型链路完整
+#### 5.2.2 Context 助手函数类型扩展 (Custom Helpers)
+
+对于注入到 Hono `Context` 中的自定义助手函数（例如 `c.ok`），使用 `declare module "hono"` 扩展 `Context` 接口的类型声明。此类声明必须统一写在 [src/types.ts](../src/types.ts) 中：
+
+```ts
+// src/types.ts
+declare module "hono" {
+  interface Context {
+    ok: <T>(data: T, message?: string) => Response;
+  }
+}
+```
 
 ---
 
@@ -288,7 +294,7 @@ export type HonoEnv = {
 
 ### 6.1 编写自定义中间件
 
-统一使用 `honoFactory.createMiddleware()` 创建，保证类型传递：
+1. 统一使用 `honoFactory.createMiddleware()` 创建，保证类型传递：
 
 ```ts
 import { honoFactory } from '@/core/factory'
@@ -299,6 +305,9 @@ export const myMiddleware = honoFactory.createMiddleware(async (c, next) => {
   // after handler
 })
 ```
+
+2. **单一职责原则**：文件划分要职责单一。严禁将中间件定义、Hono Context 扩展实现和响应模型工具类杂糅在同一个文件中（例如 `src/common/api/http.ts` 仅应包含 HTTP 响应和错误定义；自定义中间件和 Context 扩展实现应放置在 `src/common/middleware/` 目录下，如 `http-response.ts`）。
+3. **类型与实现分离**：对应的接口/方法类型扩展（如 `declare module "hono"`）须声明在统一的 [src/types.ts](../src/types.ts) 中，而在中间件文件中仅实现业务逻辑。
 
 ### 6.2 中间件粒度
 
@@ -493,12 +502,31 @@ app.notFound((c) => {
 
 ### 9.4 统一响应格式
 
-```ts
-// 成功
-{ success: true, data: T, message?: string }
+项目规范约定了统一的的 HTTP 响应体格式。
 
-// 失败
-{ success: false, message: string, errors?: T }
+#### 9.4.1 成功响应 (优先且强制使用 `c.ok()`)
+
+> [!IMPORTANT]
+> **在绝大多数成功响应场景下，必须优先使用封装好的 Context 助手函数 `c.ok(data, message)`。**
+> 绝对禁止在路由中手动构造 `{ success: true, data }` 并通过 `c.json(...)` 返回。这不仅能减少样板代码，也能强制保证成功响应格式的统一。
+
+```ts
+// 成功响应体结构：
+// { success: true, data: T, message?: string }
+
+// 路由中推荐写法：
+return c.ok(timelineRows); // 默认无 message 返回
+return c.ok(timelineRows, "数据获取成功"); // 返回自定义 message
+```
+
+#### 9.4.2 失败响应 (使用 `HttpError()`)
+
+```ts
+// 失败响应体结构：
+// { success: false, message: string, errors?: T }
+
+// 路由中推荐写法（通过抛出异常由全局 onError 处理）：
+throw HttpError({ code: 400, message: "参数校验失败" });
 ```
 
 ---

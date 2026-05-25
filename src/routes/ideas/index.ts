@@ -1,5 +1,4 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
-import { HttpError } from "@/common/api";
 import { honoFactory } from "@/core/factory";
 import { ideas } from "@/db/schema/ideas-schema";
 
@@ -15,7 +14,7 @@ ideasApp.get("/", async (c) => {
 		limit: 50,
 	});
 
-	return c.json({ success: true, data: timelineRows });
+	return c.ok(timelineRows);
 });
 
 export { ideasApp };

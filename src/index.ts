@@ -3,8 +3,9 @@ import { HTTPException } from "hono/http-exception";
 import { logger } from "hono/logger";
 import { requestId } from "hono/request-id";
 import { secureHeaders } from "hono/secure-headers";
-import { HttpError } from "./common/api";
-import { honoFactory } from "./core/factory";
+import { HttpError } from "@/common/api";
+import { httpResponseMiddleware } from "@/common/middleware";
+import { honoFactory } from "@/core/factory";
 import { routes } from "./routes";
 
 const app = honoFactory.createApp({ strict: false });
@@ -13,6 +14,7 @@ app.use(requestId());
 app.use(logger());
 app.use(secureHeaders());
 app.use("/*", cors());
+app.use("/*", httpResponseMiddleware);
 
 app.get("/ping", (c) => {
 	return c.text("pong");
