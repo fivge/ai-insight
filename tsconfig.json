@@ -10,10 +10,7 @@
 		"jsx": "react-jsx",
 		"jsxImportSource": "hono/jsx",
 		"paths": {
-			"@/*": ["./src/*"],
-			"@core/*": ["./src/core/*"],
-			"@common/*": ["./src/common/*"],
-			"@db/*": ["./src/db/*"]
+			"@/*": ["./src/*"]
 		}
 	},
 	"exclude": ["node_modules", "dist", ".wrangler"]

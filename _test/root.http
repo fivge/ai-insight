@@ -3,3 +3,13 @@
 
 ###
 GET {{url}}/ping
+
+###
+GET {{url}}/error/js
+
+
+###
+GET {{url}}/error/business
+
+###
+GET {{url}}/error/404

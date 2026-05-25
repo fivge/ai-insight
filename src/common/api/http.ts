@@ -23,7 +23,7 @@ export const HttpError = <T>({
 	errors?: T;
 }) => {
 	const errorResponse = new Response(
-		JSON.stringify({ success: false, data: null, message, errors }),
+		JSON.stringify({ success: false, message, errors }),
 	);
 
 	return new HTTPException(code ?? 400, {

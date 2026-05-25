@@ -1,9 +1,10 @@
-import { honoFactory } from "@core/factory";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { logger } from "hono/logger";
 import { requestId } from "hono/request-id";
 import { secureHeaders } from "hono/secure-headers";
+import { HttpError } from "./common/api";
+import { honoFactory } from "./core/factory";
 import { routes } from "./routes";
 
 const app = honoFactory.createApp({ strict: false });
@@ -15,6 +16,14 @@ app.use("/*", cors());
 
 app.get("/ping", (c) => {
 	return c.text("pong");
+});
+
+app.get("/error/js", () => {
+	throw new Error("This is a demo error to test onError handler");
+});
+
+app.get("/error/business", () => {
+	throw HttpError({ message: "This is a demo HTTP error" });
 });
 
 app.route("/", routes);

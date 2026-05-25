@@ -1,6 +1,6 @@
-import { auth } from "@core/auth";
-import { honoFactory } from "@core/factory";
 import { cors } from "hono/cors";
+import { auth } from "@/core/auth";
+import { honoFactory } from "@/core/factory";
 
 const authApp = honoFactory.createApp();
 

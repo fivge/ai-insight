@@ -1,6 +1,6 @@
-import type * as schema from "@db/schema";
 import type { Session, User } from "better-auth";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
+import type * as schema from "@/db/schema";
 
 export type HonoEnv = {
 	// * from `worker-configuration.d.ts`

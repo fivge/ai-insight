@@ -265,7 +265,7 @@ export type HonoEnv = {
 // src/types.ts
 import type { Session, User } from 'better-auth'
 import type { DrizzleD1Database } from 'drizzle-orm/d1'
-import type * as schema from '@db/schema'
+import type * as schema from '@/db/schema'
 
 export type HonoEnv = {
   Bindings: CloudflareBindings
@@ -291,7 +291,7 @@ export type HonoEnv = {
 统一使用 `honoFactory.createMiddleware()` 创建，保证类型传递：
 
 ```ts
-import { honoFactory } from '@core/factory'
+import { honoFactory } from '@/core/factory'
 
 export const myMiddleware = honoFactory.createMiddleware(async (c, next) => {
   // before handler
@@ -314,6 +314,25 @@ Hono 的中间件遵循洋葱模型（Onion Model）：
 Request → Logger → CORS → Auth → DB → Handler
                                         ↓
 Response ← Logger ← CORS ← Auth ← DB ← Handler
+```
+
+### 6.4 动态 CORS 配置
+
+对于需要特定跨域策略的路由组（例如 Auth 接口，需支持 credentials 和特定 origin），在路由模块内声明局部的 CORS 中间件，并动态读取环境变量：
+
+```ts
+// src/routes/auth/index.ts
+authApp.use("/api/auth/*", async (c, next) => {
+  const corsMiddleware = cors({
+    origin: c.env.CORS_ORIGIN || "http://localhost:3001",
+    allowHeaders: ["Content-Type", "Authorization"],
+    allowMethods: ["POST", "GET", "OPTIONS"],
+    exposeHeaders: ["Content-Length"],
+    maxAge: 600,
+    credentials: true,
+  });
+  return corsMiddleware(c, next);
+});
 ```
 
 ---
@@ -344,7 +363,7 @@ export { routes }
 
 ```ts
 // src/routes/tags/index.ts
-import { honoFactory } from '@core/factory'
+import { honoFactory } from '@/core/factory'
 
 const tagsApp = honoFactory.createApp()
 
@@ -428,7 +447,7 @@ bun db:migrate:remote
 使用 `HttpError` 工具函数抛出 `HTTPException`：
 
 ```ts
-import { HttpError } from '@common/api'
+import { HttpError } from '@/common/api'
 
 // 在 handler 或 middleware 中
 if (!isAuth) {
@@ -440,25 +459,46 @@ if (!isAuth) {
 
 ```ts
 // src/index.ts
-app.onError((error) => {
+app.onError((error, c) => {
   if (error instanceof HTTPException) {
-    return error.getResponse()
+    return error.getResponse();
   }
-  return new Response(
-    JSON.stringify({ success: false, message: error.message || 'Internal Server Error' }),
-    { status: 500 }
-  )
-})
+
+  return c.json(
+    {
+      success: false,
+      message: error.message || "Internal Server Error",
+    },
+    500,
+  );
+});
 ```
 
-### 9.3 统一响应格式
+### 9.3 404 处理
+
+全局的 404 处理同样需要在入口挂载，以保证未匹配路由统一以 JSON 格式返回：
+
+```ts
+// src/index.ts
+app.notFound((c) => {
+  return c.json(
+    {
+      success: false,
+      message: "Not Found",
+    },
+    404,
+  );
+});
+```
+
+### 9.4 统一响应格式
 
 ```ts
 // 成功
 { success: true, data: T, message?: string }
 
 // 失败
-{ success: false, data: null, message: string, errors?: T }
+{ success: false, message: string, errors?: T }
 ```
 
 ---
@@ -484,6 +524,9 @@ app.onError((error) => {
 ```bash
 bun run cf-typegen   # 生成 worker-configuration.d.ts
 ```
+
+> [!NOTE]
+> `worker-configuration.d.ts` 是由 wrangler 自动生成的本地声明文件，已被加入 `.gitignore`，请勿提交。
 
 ---
 
@@ -554,15 +597,10 @@ tests/
 // tsconfig.json
 {
   "paths": {
-    "@/*": ["./src/*"],
-    "@core/*": ["./src/core/*"],
-    "@common/*": ["./src/common/*"],
-    "@db/*": ["./src/db/*"]
+    "@/*": ["./src/*"]
   }
 }
 ```
-
-> ⚠️ 注意：已移除原冗余的 `@middleware/*` 别名，统一通过 `@common/middleware/*` 访问。
 
 ### 12.3 Git Hooks（建议添加）
 
@@ -581,102 +619,42 @@ pre-commit:
 
 ---
 
-## 13. 当前问题与优化建议
+## 13. 待办事项与后续优化建议 (TODOs)
 
 ### 🔴 高优先级
 
-#### 13.1 [已解决] `types.ts` 中的占位变量
-
-**已完成重构**：删除了 `foo`/`bar` 占位符，并将分散在 `bearer-auth.ts`、`db.ts` 和 `types.ts` 中的 `ContextVariableMap` 统一收敛至 `HonoEnv.Variables`。所有中间件与路由通过 Factory 共享 `HonoEnv` 类型，消除了全局类型污染。
-
-重构后的全局 `HonoEnv`：
-```ts
-export type HonoEnv = {
-  Bindings: CloudflareBindings
-  Variables: {
-    db: DrizzleD1Database<typeof schema>
-    session: Session
-    user: User
-  }
-}
-```
-
-#### 13.2 [已解决] Auth 路由的 CORS origin 硬编码
-
-**已完成优化**：已在 `authApp.ts` 中将 CORS 动态重构为从 `c.env.CORS_ORIGIN` 读取。
-
-重构后的 CORS 挂载方式：
-```ts
-authApp.use("/api/auth/*", async (c, next) => {
-  const corsMiddleware = cors({
-    origin: c.env.CORS_ORIGIN || "http://localhost:3001",
-    allowHeaders: ["Content-Type", "Authorization"],
-    allowMethods: ["POST", "GET", "OPTIONS"],
-    exposeHeaders: ["Content-Length"],
-    maxAge: 600,
-    credentials: true,
-  });
-  return corsMiddleware(c, next);
-});
-```
-
-#### 13.3 [暂缓处理] Auth 实例每次请求都重新创建
+#### 13.1 [暂缓处理] Auth 实例每次请求都重新创建
 
 ```ts
 // 每次请求都会 new betterAuth({...})
 const res = await auth(c).handler(c.req.raw)
 ```
 
-**说明**：当前确实存在每次请求重新实例化 `betterAuth` 的情况。为了避免引入过于复杂的缓存逻辑，目前暂时保留原样。后续在熟悉 Better Auth 并对其进行更全面优化时，可结合官方的最佳实践一并进行性能优化。
+**说明**：目前暂时保留原样以避免引入过于复杂的缓存逻辑。后续在熟悉 Better Auth 并对其进行更全面优化时，可结合官方的最佳实践一并进行性能/内存优化。
 
 ### 🟡 中优先级
 
-#### 13.4 全局 CORS 配置过于宽松
+#### 13.2 [TODO] 全局 CORS 配置过于宽松
 
 ```ts
 app.use('/*', cors())  // 允许所有 origin
 ```
 
-**建议**：配置具体的 origin 列表，至少区分开发和生产环境。
-
-#### 13.5 [已解决] 缺少 Logger 和安全头中间件
-
-**已完成优化**：已在入口 `src/index.ts` 引入并挂载了 `requestId()`、`logger()` 和 `secureHeaders()` 中间件。
-
-#### 13.6 [已解决] `onError` 缺少 `c` 参数
-
-**已完成优化**：已修复为 `app.onError((error, c) => { ... })` 签名并采用 `c.json()` 统一返回格式。同时，在 `src/routes/ideas/index.ts` 挂载了 `/error-demo` 接口用于错误捕获验证。
-
-#### 13.7 [已解决] 缺少 404 Not Found 处理
-
-**已完成优化**：已在入口挂载了自定义的全局 `app.notFound((c) => { ... })` 处理函数，并统一以 JSON 格式返回 404。
-
-#### 13.8 [已解决] `worker-configuration.d.ts` 应加入 `.gitignore`
-
-**已完成配置**：已在 `.gitignore` 中将其排除，防止 wrangler 生成的本地声明文件被提交。
+**建议**：在 `src/index.ts` 中配置具体的 origin 列表，至少区分开发和生产环境，防止 CSRF 或其他跨站请求安全隐患。
 
 ### 🟢 低优先级 / 建议
 
-#### 13.9 [已解决] README 小问题
+#### 13.3 [TODO] `_test/` 目录命名与整理
 
-- 修正了 `bun run deplop` 拼写错误。
-- 修复了重复和缺失的章节编号，使其连续（`0x01` 至 `0x06`）。
+- 建议改名为 `http/` 或 `requests/`（更语义化），或放到 `docs/http/` 目录中。
 
-#### 13.10 `_test/` 目录命名
+#### 13.4 [TODO] 添加 `strict: false` 注释说明
 
-- 建议改名为 `http/` 或 `requests/`（更语义化），或放到 `docs/http/` 目录
+- `src/index.ts` 中配置的 `strict: false` 使得路由匹配忽略尾部斜杠（例如 `/api/ideas` 和 `/api/ideas/` 等同）。建议在代码注释中补充说明，防止他人误改。
 
-#### 13.11 [已解决] 中间件命名更清晰
+#### 13.5 [TODO] 考虑引入请求体校验 (Validation)
 
-**已完成重构**：将 `bearerAuthMiddle` 更名为 `authMiddleware`，将 `dbMiddle` 更名为 `dbMiddleware`，使得整体命名规范更为地道和语义化。
-
-#### 13.12 添加 `strict: true` 说明
-
-`wrangler.jsonc` 中的 `strict: false` 使得路由匹配忽略尾部斜杠。这是有意为之，建议在注释中说明。
-
-#### 13.13 考虑添加请求校验 (Validation)
-
-Hono 生态支持 Zod / Valibot 等 Schema Validator：
+Hono 生态支持 Zod / Valibot 等 Schema Validator。对于有复杂 payload 的写入操作，建议引入 `@hono/zod-validator` 和 `zod`：
 
 ```bash
 bun add @hono/zod-validator zod

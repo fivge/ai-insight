@@ -1,5 +1,6 @@
-import { honoFactory } from "@core/factory";
 import { and, desc, eq, isNull } from "drizzle-orm";
+import { HttpError } from "@/common/api";
+import { honoFactory } from "@/core/factory";
 import { ideas } from "@/db/schema/ideas-schema";
 
 const ideasApp = honoFactory.createApp();
@@ -15,10 +16,6 @@ ideasApp.get("/", async (c) => {
 	});
 
 	return c.json({ success: true, data: timelineRows });
-});
-
-ideasApp.get("/error-demo", () => {
-	throw new Error("This is a demo error to test onError handler");
 });
 
 export { ideasApp };
