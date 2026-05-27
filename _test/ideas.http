@@ -1,5 +1,5 @@
 @url = http://127.0.0.1:3001/api/ideas
-@token =
+@token = 
 
 ###
 GET {{url}}/
@@ -14,6 +14,14 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-    
+    "content": ""
 }
 
+###
+POST {{url}}/
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "content": "This is a new idea created from the test suite"
+}

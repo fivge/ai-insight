@@ -1,3 +1,4 @@
+import { DrizzleQueryError } from "drizzle-orm";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { logger } from "hono/logger";
@@ -34,6 +35,21 @@ app.onError((error, c) => {
 	if (error instanceof HTTPException) {
 		return error.getResponse();
 	}
+
+	if (error instanceof DrizzleQueryError) {
+		// TODO: better error handling for different types of DrizzleQueryError
+		console.error(error);
+
+		return c.json(
+			{
+				success: false,
+				message: "DB Error",
+			},
+			400,
+		);
+	}
+
+	console.error(error);
 
 	return c.json(
 		{

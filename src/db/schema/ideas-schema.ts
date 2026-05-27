@@ -1,4 +1,3 @@
-import { sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { user } from "./auth-schema";
 
@@ -17,11 +16,11 @@ export const ideas = sqliteTable(
 		tags: text("tags", { mode: "json" }).$type<string[]>().default([]),
 		createdAt: integer("created_at", { mode: "timestamp_ms" })
 			.notNull()
-			.default(sql`(strftime('%s%03d', 'now'))`), // D1 毫秒级时间戳兼容写法
+			.$defaultFn(() => new Date()),
 		updatedAt: integer("updated_at", { mode: "timestamp_ms" })
 			.notNull()
-			.default(sql`(strftime('%s%03d', 'now'))`)
-			.$onUpdate(() => new Date()), // Drizzle 魔法：更新这条数据时，自动将当前时间写入
+			.$defaultFn(() => new Date())
+			.$onUpdate(() => new Date()),
 	},
 	(table) => [
 		// 索引 1: 优化 Timeline (主页) 查询

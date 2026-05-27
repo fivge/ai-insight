@@ -281,9 +281,14 @@ export type HonoEnv = {
 
 ```ts
 // src/types.ts
+import type { ContentfulStatusCode } from "hono/utils/http-status";
+
 declare module "hono" {
   interface Context {
-    ok: <T>(data: T, message?: string) => Response;
+    ok: <T>(
+      data: T,
+      options?: { code?: ContentfulStatusCode; message?: string },
+    ) => Response;
   }
 }
 ```
@@ -341,6 +346,21 @@ authApp.use("/api/auth/*", async (c, next) => {
     credentials: true,
   });
   return corsMiddleware(c, next);
+});
+```
+
+### 6.5 请求校验中间件 (Validator)
+
+项目使用 `zod` 和 `@hono/zod-validator` 封装了统一的 `validator` 中间件，支持在路由级别对请求数据（如 `json`, `query`, `param` 等）进行类型校验，校验失败时会自动抛出包含错误详情的 `HttpError`。
+
+```ts
+import { validator } from "@/common/middleware";
+import { createIdeaSchema } from "./idea";
+
+// 示例：在路由中声明 json 体校验
+ideasApp.post("/", validator("json", createIdeaSchema), async (c) => {
+  const body = c.req.valid("json"); // 此时 body 具有 createIdeaSchema 推导出的强类型
+  // ...
 });
 ```
 
@@ -408,10 +428,10 @@ export const ideas = sqliteTable('ideas', {
   content: text('content').notNull(),
   createdAt: integer('created_at', { mode: 'timestamp_ms' })
     .notNull()
-    .default(sql`(strftime('%s%03d', 'now'))`),
+    .$defaultFn(() => new Date()),
   updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
     .notNull()
-    .default(sql`(strftime('%s%03d', 'now'))`)
+    .$defaultFn(() => new Date())
     .$onUpdate(() => new Date()),
 }, (table) => [
   // 命名规范：idx_{table}_{column(s)}
@@ -507,7 +527,7 @@ app.notFound((c) => {
 #### 9.4.1 成功响应 (优先且强制使用 `c.ok()`)
 
 > [!IMPORTANT]
-> **在绝大多数成功响应场景下，必须优先使用封装好的 Context 助手函数 `c.ok(data, message)`。**
+> **在绝大多数成功响应场景下，必须优先使用封装好的 Context 助手函数 `c.ok(data, options)`。**
 > 绝对禁止在路由中手动构造 `{ success: true, data }` 并通过 `c.json(...)` 返回。这不仅能减少样板代码，也能强制保证成功响应格式的统一。
 
 ```ts
@@ -515,8 +535,9 @@ app.notFound((c) => {
 // { success: true, data: T, message?: string }
 
 // 路由中推荐写法：
-return c.ok(timelineRows); // 默认无 message 返回
-return c.ok(timelineRows, "数据获取成功"); // 返回自定义 message
+return c.ok(timelineRows); // 默认无 message 返回，状态码为 200
+return c.ok(timelineRows, { message: "数据获取成功" }); // 返回自定义 message
+return c.ok(result, { code: 201 }); // 返回自定义状态码 (例如 201 Created)
 ```
 
 #### 9.4.2 失败响应 (使用 `HttpError()`)
@@ -555,6 +576,17 @@ bun run cf-typegen   # 生成 worker-configuration.d.ts
 
 > [!NOTE]
 > `worker-configuration.d.ts` 是由 wrangler 自动生成的本地声明文件，已被加入 `.gitignore`，请勿提交。
+
+### 10.4 多环境配置与运行
+
+在 `wrangler.jsonc` 中配置了多环境（`env`）节点：
+- **`local`**：用于本地开发和测试，绑定本地 D1 数据库 `ai-insight-d1-local`。
+- **`production`**：用于线上部署，绑定线上 D1 数据库 `ai-insight-d1`。
+
+在运行 Wrangler 原生命令时需显式传入 `--env <env>`（已在 `package.json` 的 NPM 脚本中配置，通过 `bun dev` 等指令自动匹配）：
+- 本地开发：`bun dev` (对应 `wrangler dev --env local`)
+- 本地数据库迁移：`bun db:migrate:local` (对应 `bunx wrangler d1 migrations apply DB --local --env local`)
+- 线上部署：`bun run deploy` (对应 `wrangler deploy --minify --env production`)
 
 ---
 
@@ -680,30 +712,7 @@ app.use('/*', cors())  // 允许所有 origin
 
 - `src/index.ts` 中配置的 `strict: false` 使得路由匹配忽略尾部斜杠（例如 `/api/ideas` 和 `/api/ideas/` 等同）。建议在代码注释中补充说明，防止他人误改。
 
-#### 13.5 [TODO] 考虑引入请求体校验 (Validation)
 
-Hono 生态支持 Zod / Valibot 等 Schema Validator。对于有复杂 payload 的写入操作，建议引入 `@hono/zod-validator` 和 `zod`：
-
-```bash
-bun add @hono/zod-validator zod
-```
-
-```ts
-import { zValidator } from '@hono/zod-validator'
-import { z } from 'zod'
-
-ideasApp.post('/',
-  zValidator('json', z.object({
-    content: z.string().min(1).max(5000),
-    threadId: z.string().optional(),
-    tags: z.array(z.string()).optional(),
-  })),
-  async (c) => {
-    const data = c.req.valid('json')
-    // ...
-  }
-)
-```
 
 ---
 

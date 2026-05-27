@@ -2,21 +2,23 @@
 	"name": "ai-insight",
 	"type": "module",
 	"scripts": {
-		"dev": "wrangler dev",
-		"deploy": "wrangler deploy --minify",
+		"dev": "wrangler dev --env local",
+		"deploy": "wrangler deploy --minify --env production",
 		"db:generate": "bunx drizzle-kit generate",
-		"db:migrate:local": "bunx wrangler d1 migrations apply DB --local",
+		"db:migrate:local": "bunx wrangler d1 migrations apply DB --local --env local",
 		"db:migrate:remote": "bunx drizzle-kit migrate",
 		"cf-typegen": "wrangler types --env-interface CloudflareBindings",
 		"better-auth-gen-schema": "bunx --bun auth generate --config src/core/auth/config.cli.ts --output ./src/db/schema/auth-schema.ts --yes",
 		"lint": "tsc --noEmit && biome ci"
 	},
 	"dependencies": {
+		"@hono/zod-validator": "^0.8.0",
 		"better-auth": "1.6.11",
 		"dotenv": "^17.3.1",
 		"drizzle-orm": "^0.45.1",
 		"hono": "^4.12.2",
-		"nanoid": "^5.1.6"
+		"nanoid": "^5.1.6",
+		"zod": "^4.4.3"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.4.4",
