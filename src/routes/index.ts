@@ -1,5 +1,5 @@
-import { authMiddleware, dbMiddleware } from "@/common/middleware";
 import { honoFactory } from "@/core/factory";
+import { authMiddleware, dbMiddleware } from "@/core/middleware";
 import { authApp } from "./auth";
 import { ideasApp } from "./ideas";
 

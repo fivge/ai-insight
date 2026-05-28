@@ -46,15 +46,14 @@
 ```
 ai-insight/
 ├── src/
-│   ├── index.ts              # 应用入口
+│   ├── main.ts               # 应用入口
 │   ├── types.ts              # 全局类型 (HonoEnv)
-│   ├── common/               # 共享模块
-│   │   ├── api/              # HTTP 响应/错误工具
-│   │   ├── consts/           # 常量
-│   │   └── middleware/       # 自定义中间件
-│   ├── core/                 # 核心能力
-│   │   ├── auth/             # Better Auth 集成
-│   │   └── factory/          # Hono Factory (Env 类型绑定)
+│   ├── core/                 # 核心与基础设施层
+│   │   ├── api/              #   HTTP 响应与错误工具
+│   │   ├── consts/           #   全局常量
+│   │   ├── middleware/       #   中间件服务
+│   │   ├── auth/             #   Better Auth 集成
+│   │   └── factory/          #   Hono Factory (Env 类型绑定)
 │   ├── db/                   # 数据层
 │   │   └── schema/           # Drizzle 表定义
 │   └── routes/               # 路由定义
@@ -78,17 +77,16 @@ ai-insight/
 
 ```
 src/
-├── index.ts                  # 应用入口 & 全局中间件
+├── main.ts                   # 应用入口 & 全局中间件
 ├── types.ts                  # 全局 Env 类型
-├── common/                   # 跨模块共享
-│   ├── api/                  #   统一响应格式
+├── core/                     # 核心与基础设施层
+│   ├── api/                  #   统一响应与错误定义
 │   │   └── http.ts
 │   ├── consts/               #   全局常量
 │   │   └── index.ts
-│   └── middleware/           #   通用中间件
-│       ├── bearer-auth.ts
-│       └── db.ts
-├── core/                     # 基础设施 / 框架适配层
+│   ├── middleware/           #   核心中间件服务
+│   │   ├── bearer-auth.ts
+│   │   └── db.ts
 │   ├── auth/                 #   认证核心
 │   │   ├── index.ts
 │   │   ├── options.ts
@@ -225,7 +223,7 @@ export type AppType = typeof app
 
 ### 4.5 错误处理使用 `HTTPException`
 
-项目已正确使用 ✅ — 在 `src/index.ts` 中有统一的 `app.onError` 处理。
+项目已正确使用 ✅ — 在 `src/main.ts` 中有统一的 `app.onError` 处理。
 
 ### 4.6 善用内置中间件
 
@@ -313,12 +311,12 @@ export const myMiddleware = honoFactory.createMiddleware(async (c, next) => {
 })
 ```
 
-2. **单一职责原则**：文件划分要职责单一。严禁将中间件定义、Hono Context 扩展实现和响应模型工具类杂糅在同一个文件中（例如 `src/common/api/http.ts` 仅应包含 HTTP 响应和错误定义；自定义中间件和 Context 扩展实现应放置在 `src/common/middleware/` 目录下，如 `http-response.ts`）。
+2. **单一职责原则**：文件划分要职责单一。严禁将中间件定义、Hono Context 扩展实现和响应模型工具类杂糅在同一个文件中（例如 `src/core/api/http.ts` 仅应包含 HTTP 响应和错误定义；自定义中间件和 Context 扩展实现应放置在 `src/core/middleware/` 目录下，如 `http-response.ts`）。
 3. **类型与实现分离**：对应的接口/方法类型扩展（如 `declare module "hono"`）须声明在统一的 [src/types.ts](../src/types.ts) 中，而在中间件文件中仅实现业务逻辑。
 
 ### 6.2 中间件粒度
 
-- **全局中间件**：CORS、Logger、SecureHeaders → 在 `src/index.ts` 挂载
+- **全局中间件**：CORS、Logger、SecureHeaders → 在 `src/main.ts` 挂载
 - **路由组中间件**：Auth、DB → 在 `src/routes/index.ts` 按前缀挂载
 - **单路由中间件**：特定校验 → 直接写在路由定义处
 
@@ -356,7 +354,7 @@ authApp.use("/api/auth/*", async (c, next) => {
 项目使用 `zod` 和 `@hono/zod-validator` 封装了统一的 `validator` 中间件，支持在路由级别对请求数据（如 `json`, `query`, `param` 等）进行类型校验，校验失败时会自动抛出包含错误详情的 `HttpError`。
 
 ```ts
-import { validator } from "@/common/middleware";
+import { validator } from "@/core/middleware";
 import { createIdeaSchema } from "./idea";
 
 // 示例：在路由中声明 json 体校验
@@ -478,7 +476,7 @@ bun db:migrate:remote
 使用 `HttpError` 工具函数抛出 `HTTPException`：
 
 ```ts
-import { HttpError } from '@/common/api'
+import { HttpError } from '@/core/api'
 
 // 在 handler 或 middleware 中
 if (!isAuth) {
@@ -489,7 +487,7 @@ if (!isAuth) {
 ### 9.2 全局错误捕获
 
 ```ts
-// src/index.ts
+// src/main.ts
 app.onError((error, c) => {
   if (error instanceof HTTPException) {
     return error.getResponse();
@@ -510,7 +508,7 @@ app.onError((error, c) => {
 全局的 404 处理同样需要在入口挂载，以保证未匹配路由统一以 JSON 格式返回：
 
 ```ts
-// src/index.ts
+// src/main.ts
 app.notFound((c) => {
   return c.json(
     {
@@ -702,7 +700,7 @@ const res = await auth(c).handler(c.req.raw)
 app.use('/*', cors())  // 允许所有 origin
 ```
 
-**建议**：在 `src/index.ts` 中配置具体的 origin 列表，至少区分开发和生产环境，防止 CSRF 或其他跨站请求安全隐患。
+**建议**：在 `src/main.ts` 中配置具体的 origin 列表，至少区分开发和生产环境，防止 CSRF 或其他跨站请求安全隐患。
 
 ### 🟢 低优先级 / 建议
 
@@ -712,7 +710,7 @@ app.use('/*', cors())  // 允许所有 origin
 
 #### 13.4 [TODO] 添加 `strict: false` 注释说明
 
-- `src/index.ts` 中配置的 `strict: false` 使得路由匹配忽略尾部斜杠（例如 `/api/ideas` 和 `/api/ideas/` 等同）。建议在代码注释中补充说明，防止他人误改。
+- `src/main.ts` 中配置的 `strict: false` 使得路由匹配忽略尾部斜杠（例如 `/api/ideas` 和 `/api/ideas/` 等同）。建议在代码注释中补充说明，防止他人误改。
 
 
 

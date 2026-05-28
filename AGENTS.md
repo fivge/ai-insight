@@ -23,8 +23,14 @@ This document outlines the guidelines and constraints for agentic AI coding assi
 ## Absolute Paths Constraint
 
 > [!WARNING]
-> **DO NOT write absolute local file paths (e.g., `file:///home/lux/...` or `/home/lux/dev/...`) into any files committed to git (such as `docs/project-conventions.md` or `README.md`).**
+> **DO NOT write absolute local file paths (e.g., `file:///home/lux/...` or `/home/lux/dev/...`) into any files committed to git (such as `docs/Architecture.md` or `README.md`).**
 > Always use relative paths or relative markdown links (e.g., `[src/types.ts](../src/types.ts)`) when referencing files in the documentation. This prevents leaking the user's specific local workspace directory structure to the public repository.
+
+## Project Architecture Guidelines
+
+> [!IMPORTANT]
+> **Adhere to the architecture and directory conventions in [docs/Architecture.md](docs/Architecture.md).**
+> You must follow the project layout, naming conventions (kebab-case for routers/DB schemas, dot-notation for validator schemas/service files), and architectural layers defined in `docs/Architecture.md` when modifying or introducing code structures.
 
 ## Zod API Conventions
 

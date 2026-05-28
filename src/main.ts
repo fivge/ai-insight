@@ -4,9 +4,9 @@ import { HTTPException } from "hono/http-exception";
 import { logger } from "hono/logger";
 import { requestId } from "hono/request-id";
 import { secureHeaders } from "hono/secure-headers";
-import { HttpError } from "@/common/api";
-import { httpResponseMiddleware } from "@/common/middleware";
+import { HttpError } from "@/core/api";
 import { honoFactory } from "@/core/factory";
+import { httpResponseMiddleware } from "@/core/middleware";
 import { routes } from "./routes";
 
 const app = honoFactory.createApp({ strict: false });

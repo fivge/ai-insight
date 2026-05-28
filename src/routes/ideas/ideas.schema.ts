@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_PAGE_SIZE, PAGE_SIZE } from "@/common/consts";
+import { MAX_PAGE_SIZE, PAGE_SIZE } from "@/core/consts";
 
 export const getIdeasQuerySchema = z.object({
 	tag: z.string().optional(),
