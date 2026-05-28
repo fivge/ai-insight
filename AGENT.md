@@ -2,17 +2,17 @@
 
 This document outlines the guidelines and constraints for agentic AI coding assistants working on the **AI Insight** codebase. All agents must read and strictly adhere to these rules.
 
-## Git & Committing Rule
+## Git & Staging / Committing Rule
 
 > [!IMPORTANT]
-> **DO NOT automatically commit code changes.**
-> Always leave the git commit action to the user, or only perform git commit *after* the user has reviewed and explicitly approved the changes.
+> **DO NOT automatically run `git add` or `git commit` commands.**
+> Always leave the git staging (`git add`) and committing (`git commit`) actions to the user, or only run these commands *after* the user has reviewed the code and explicitly confirmed that they can be staged/committed.
 
 ### Workflow:
 1. **Research & Plan**: Research the requirements and propose a plan/changes.
 2. **Implementation**: Edit files, format the code, and run `bun lint` to verify correctness.
 3. **Review**: Present the changes clearly to the user.
-4. **Approval**: Wait for the user's explicit review and confirmation. Do not propose or run `git commit` commands automatically without prior consent.
+4. **Approval**: Wait for the user's explicit review and confirmation. Do not propose or run `git add` or `git commit` commands automatically without prior consent.
 
 ## Linting & Validation Rule
 
@@ -25,3 +25,19 @@ This document outlines the guidelines and constraints for agentic AI coding assi
 > [!WARNING]
 > **DO NOT write absolute local file paths (e.g., `file:///home/lux/...` or `/home/lux/dev/...`) into any files committed to git (such as `docs/project-conventions.md` or `README.md`).**
 > Always use relative paths or relative markdown links (e.g., `[src/types.ts](../src/types.ts)`) when referencing files in the documentation. This prevents leaking the user's specific local workspace directory structure to the public repository.
+
+## Zod API Conventions
+
+> [!IMPORTANT]
+> **Use `.default()` after `.transform()` correctly.**
+> When using Zod schemas, if a parameter is transformed (e.g., from `string` to `number` using `.transform(Number)`), any subsequent `.default()` call must provide a value of the **transformed type** (i.e., `number`), not the input type (i.e., `string`).
+> 
+> **Correct:**
+> ```typescript
+> limit: z.string().regex(/^\d+$/).transform(Number).default(20)
+> ```
+> 
+> **Incorrect:**
+> ```typescript
+> limit: z.string().regex(/^\d+$/).transform(Number).default("20")
+> ```

@@ -100,17 +100,17 @@ src/
 │       ├── index.ts          #     barrel export
 │       ├── auth-schema.ts
 │       └── ideas-schema.ts
-├── routes/                   # 路由层（薄，仅做路由注册与组合）
+├── routes/                   # 路由层（做路由注册与业务收拢）
 │   ├── index.ts              #   路由聚合
 │   ├── auth/
 │   │   └── index.ts
-│   └── ideas/
-│       └── index.ts
-└── services/                 # [新增] 业务逻辑层（可选）
-    └── ideas.service.ts
+│   └── ideas/                #   想法（Feature Module 结构）
+│       ├── index.ts          #     想法路由与处理器
+│       ├── ideas.schema.ts   #     想法请求校验与类型定义
+│       └── ideas.service.ts  #     想法数据转换与服务层
 ```
 
-> **原则**：当一个路由文件内的业务逻辑超过 ~50 行时，将逻辑抽取到 `services/` 层。
+> **原则**：当一个路由文件内的业务逻辑较多时，将其抽取到同级目录下的 `*.service.ts` 中以维护代码整洁性。
 
 ---
 
@@ -121,11 +121,13 @@ src/
 | 类型          | 风格            | 示例                            |
 | ------------- | --------------- | ------------------------------- |
 | 路由模块      | kebab-case      | `ideas/index.ts`                |
-| Schema 文件   | kebab-case      | `ideas-schema.ts`               |
+| 数据库 Schema | kebab-case      | `ideas-schema.ts`               |
 | 中间件        | kebab-case      | `bearer-auth.ts`                |
 | 工具/Helper   | kebab-case      | `http.ts`                       |
 | 类型文件      | kebab-case      | `types.ts`                      |
 | 配置文件      | kebab-case      | `drizzle.config.ts`             |
+| 校验 Schema  | dot-notation    | `ideas.schema.ts`               |
+| 业务服务层    | dot-notation    | `ideas.service.ts`              |
 
 ### 变量 / 导出命名
 

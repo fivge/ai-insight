@@ -1,12 +1,34 @@
 @url = http://127.0.0.1:3001/api/ideas
-@token = 
+@token = $env.REST_TOKEN
+@id = $env.REST_ID
+@subid = $env.REST_SUBID
 
-###
-GET {{url}}/
+
 
 ###
 GET {{url}}/
 Authorization: Bearer {{token}}
+
+###
+GET {{url}}/?tag=tag2
+Authorization: Bearer {{token}}
+
+###
+GET {{url}}/?cursor=1779780483354
+Authorization: Bearer {{token}}
+
+
+
+###
+GET {{url}}/{{id}}
+Authorization: Bearer {{token}}
+
+###
+GET {{url}}/{{subid}}
+Authorization: Bearer {{token}}
+
+
+
 
 ###
 POST {{url}}/
@@ -14,7 +36,7 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-    "content": ""
+    "content": "test note"
 }
 
 ###
@@ -23,5 +45,56 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-    "content": "This is a new idea created from the test suite"
+    "content": "item",
+    "tags": ["  tag3  "]
+}
+
+
+
+###
+PUT {{url}}/{{id}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "content": "foo",
+    "tags": ["tag1", "tag2"]
+}
+
+###
+PUT {{url}}/{{id}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "tags": [ "tag2"]
+}
+
+###
+DELETE {{url}}/{{id}}
+Authorization: Bearer {{token}}
+
+###
+DELETE {{url}}/{{subid}}
+Authorization: Bearer {{token}}
+
+
+
+###
+GET {{url}}/{{id}}/thread
+Authorization: Bearer {{token}}
+
+###
+GET {{url}}/{{subid}}/thread
+Authorization: Bearer {{token}}
+
+
+
+###
+POST {{url}}/{{id}}/thread
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "content": "sub item"
 }

@@ -1,0 +1,24 @@
+@url = http://127.0.0.1:3001/api/ideas
+@token = $env.REST_TOKEN
+@id = $env.REST_ID
+@subid = $env.REST_SUBID
+
+
+###
+GET {{url}}/
+
+###
+GET {{url}}/fooo
+Authorization: Bearer {{token}}
+
+
+
+
+###
+POST {{url}}/
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "content": ""
+}
