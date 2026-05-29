@@ -592,49 +592,17 @@ bun run cf-typegen   # 生成 worker-configuration.d.ts
 
 ## 11. 测试
 
-### 11.1 当前状态
+### 11.1 测试环境与工具
+项目使用 **Vitest** 结合 **`@cloudflare/vitest-pool-workers`** 进行单元与集成测试。所有的集成测试均运行在模拟的 `workerd` (Cloudflare Worker 隔离环境) 下，可以调用真实的 D1 内存数据库而无需过度 Mock。
 
-项目使用 `.http` 文件进行手动 API 测试（位于 `_test/` 目录）。
+### 11.2 测试规范指南 (CRITICAL)
+关于具体的测试用例编写模式（如 `describe/it` 结构、鉴权与非鉴权组的隔离、`beforeAll` 钩子复用 token 等）、目录规范及 AI 协助指南，请**务必仔细阅读并遵循 [docs/Testing.md](Testing.md)**。
 
-### 11.2 推荐：添加单元/集成测试
-
-Hono 提供了零依赖的测试方式：
-
-```ts
-// __tests__/ideas.test.ts
-import { describe, expect, it } from 'bun:test'
-import app from '../src/index'
-
-describe('GET /ping', () => {
-  it('should return pong', async () => {
-    const res = await app.request('/ping')
-    expect(res.status).toBe(200)
-    expect(await res.text()).toBe('pong')
-  })
-})
-```
-
-建议的测试目录结构：
-
-```
-src/
-└── routes/
-    └── ideas/
-        ├── index.ts
-        └── __tests__/
-            └── ideas.test.ts
-```
-
-或使用顶层 `tests/` 目录：
-
-```
-tests/
-├── routes/
-│   ├── ideas.test.ts
-│   └── auth.test.ts
-└── helpers/
-    └── setup.ts       # 测试辅助（mock env 等）
-```
+> [!IMPORTANT]
+> **AI 助手与开发者规范**：
+> 1. 每当开发新接口或修改现有接口逻辑时，必须在 `test/routes/` 目录下创建或更新对应的集成测试用例。
+> 2. 严禁通过 Mock 数据库的方法测试 SQL，一律对虚拟 D1 数据库执行真实 SQL 断言。
+> 3. 所有测试需通过 `bun run test --run` 保证 100% 成功。
 
 ---
 

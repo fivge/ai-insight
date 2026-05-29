@@ -7,7 +7,14 @@
 	},
 	"files": {
 		"ignoreUnknown": false,
-		"includes": ["src/**/*.ts", "scripts/**/*.ts", "biome.json", "!drizzle"]
+		"includes": [
+			"src/**/*.ts",
+			"scripts/**/*.ts",
+			"test/**/*.ts",
+			"vitest.config.ts",
+			"biome.json",
+			"!drizzle"
+		]
 	},
 	"formatter": {
 		"enabled": true,

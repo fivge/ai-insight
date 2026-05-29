@@ -1,4 +1,4 @@
-/// <reference types="bun" />
+/// <reference types="bun-types" />
 /**
  * Better Auth CLI configuration file
  *

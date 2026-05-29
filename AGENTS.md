@@ -20,6 +20,12 @@ This document outlines the guidelines and constraints for agentic AI coding assi
 > **Always run `bun lint` to validate the code after editing.**
 > This project uses `bun lint` (which runs `tsc --noEmit` and `biome ci`) for verification. Ensure that it passes completely before asking the user for review.
 
+## Interface Changes & Testing Rule
+
+> [!IMPORTANT]
+> **Always update or create corresponding test cases when developing or modifying API endpoints.**
+> When adding new endpoints, refactoring existing ones, or changing endpoint signatures/behaviors, you must implement or update the corresponding tests under the `test/routes/` directory (following [docs/Testing.md](docs/Testing.md)). Always verify that the tests pass successfully by running `bun run test --run`.
+
 ## Absolute Paths Constraint
 
 > [!WARNING]
@@ -47,3 +53,9 @@ This document outlines the guidelines and constraints for agentic AI coding assi
 > ```typescript
 > limit: z.string().regex(/^\d+$/).transform(Number).default("20")
 > ```
+
+## Documentation Location Guideline
+
+> [!IMPORTANT]
+> **Prioritize placing generated documentation in the project directory.**
+> When generating documentation, architecture reviews, or implementation plans, prioritize writing them to the project's own directory (e.g., under the `docs/` folder) instead of using external workspace artifact directories. This ensures all relevant project documents remain version-controlled and committed to the repository.

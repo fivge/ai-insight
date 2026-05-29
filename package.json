@@ -9,7 +9,8 @@
 		"db:migrate:remote": "bunx drizzle-kit migrate",
 		"cf-typegen": "wrangler types --env-interface CloudflareBindings",
 		"better-auth-gen-schema": "bunx --bun auth generate --config src/core/auth/config.cli.ts --output ./src/db/schema/auth-schema.ts --yes",
-		"lint": "tsc --noEmit && biome ci"
+		"lint": "tsc --noEmit && biome ci",
+		"test": "vitest"
 	},
 	"dependencies": {
 		"@hono/zod-validator": "^0.8.0",
@@ -22,10 +23,11 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.4.4",
-		"@cloudflare/workers-types": "^4.20260303.0",
-		"@types/bun": "^1.3.14",
+		"@cloudflare/vitest-pool-workers": "^0.16.10",
+		"@types/node": "^25.9.1",
 		"drizzle-kit": "^0.31.9",
 		"typescript": "^6.0.3",
+		"vitest": "^4.1.7",
 		"wrangler": "^4.4.0"
 	}
 }
