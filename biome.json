@@ -20,7 +20,8 @@
 			"**/vitest.config.ts",
 			"!**/src/routeTree.gen.ts",
 			"!**/src/styles.css",
-			"!**/drizzle/**/*"
+			"!**/drizzle/**/*",
+			"!skills-lock.json"
 		]
 	},
 	"json": {

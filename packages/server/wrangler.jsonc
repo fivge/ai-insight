@@ -1,8 +1,8 @@
 {
 	"$schema": "../../node_modules/wrangler/config-schema.json",
-	"name": "ai-insight",
+	"name": "ai-insight-server",
 	"main": "src/main.ts",
-	"compatibility_date": "2026-02-24",
+	"compatibility_date": "2026-06-02",
 	"compatibility_flags": ["nodejs_compat"],
 	// "vars": {
 	//   "MY_VAR": "my-variable"

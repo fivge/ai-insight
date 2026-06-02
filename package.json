@@ -4,7 +4,9 @@
 		"packages": [
 			"packages/*"
 		],
-		"catalog": {}
+		"catalog": {
+			"better-auth": "1.6.11"
+		}
 	},
 	"scripts": {
 		"lint": "bun --workspaces tslint && biome check",

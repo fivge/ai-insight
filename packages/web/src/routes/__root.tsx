@@ -1,15 +1,24 @@
-import { TanStackDevtools } from "@tanstack/react-devtools";
+import { Provider } from "@react-spectrum/s2/Provider";
 import type { QueryClient } from "@tanstack/react-query";
 import {
 	createRootRouteWithContext,
 	HeadContent,
+	type NavigateOptions,
 	Scripts,
+	type ToOptions,
+	useRouter,
 } from "@tanstack/react-router";
-import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import Footer from "../components/Footer";
-import Header from "../components/Header";
-import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
-import appCss from "../styles.css?url";
+// import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
+// import appCss from "../styles.css?url";
+import appCss from "../app.css?url";
+
+// Configure the type of the `href` and `routerOptions` props on all React Spectrum components.
+declare module "@react-spectrum/s2/Provider" {
+	interface RouterConfig {
+		href: ToOptions;
+		routerOptions: Omit<NavigateOptions, keyof ToOptions>;
+	}
+}
 
 interface MyRouterContext {
 	queryClient: QueryClient;
@@ -42,6 +51,8 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+	const router = useRouter();
+
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<head>
@@ -49,11 +60,29 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
 				<HeadContent />
 			</head>
-			<body className="font-sans antialiased [overflow-wrap:anywhere] selection:bg-[rgba(79,184,178,0.24)]">
-				<Header />
-				{children}
-				<Footer />
-				<TanStackDevtools
+			<body className="font-sans antialiased [overflow-wrap:anywhere]">
+				<Provider
+					// elementType="html"
+					// locale="en-US"
+					// suppressHydrationWarning
+					// background="base"
+					router={{
+						// TODO: temp type
+						navigate: (href: ToOptions, opts) => {
+							console.log("navigate", { href, opts });
+							if (typeof href === "string") return;
+							return router.navigate({ ...href, ...opts });
+						},
+						useHref: (href) => {
+							if (typeof href === "string") return href;
+							return router.buildLocation(href).href;
+						},
+					}}
+				>
+					{children}
+				</Provider>
+
+				{/* <TanStackDevtools
 					config={{
 						position: "bottom-right",
 					}}
@@ -64,7 +93,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 						},
 						TanStackQueryDevtools,
 					]}
-				/>
+				/> */}
 				<Scripts />
 			</body>
 		</html>
