@@ -1,17 +1,18 @@
 {
+	"extends": "../../tsconfig.json",
+	"include": ["**/*.ts", "**/*.tsx"],
+	"exclude": ["node_modules", "dist", ".wrangler"],
 	"compilerOptions": {
-		"target": "ESNext",
-		"module": "ESNext",
-		"moduleResolution": "Bundler",
-		"strict": true,
-		"skipLibCheck": true,
 		"lib": ["ESNext"],
-		"types": ["./worker-configuration.d.ts", "node", "@cloudflare/vitest-pool-workers/types"],
+		"types": [
+			"./worker-configuration.d.ts",
+			"node",
+			"@cloudflare/vitest-pool-workers/types"
+		],
 		"jsx": "react-jsx",
 		"jsxImportSource": "hono/jsx",
 		"paths": {
 			"@/*": ["./src/*"]
 		}
-	},
-	"exclude": ["node_modules", "dist", ".wrangler"]
+	}
 }

@@ -14,12 +14,23 @@
 			"**/test/**/*",
 			"**/.vscode/**/*",
 			"**/index.html",
+			"**/*.json",
+			"**/*.jsonc",
 			"**/vite.config.ts",
 			"**/vitest.config.ts",
 			"!**/src/routeTree.gen.ts",
 			"!**/src/styles.css",
 			"!**/drizzle/**/*"
 		]
+	},
+	"json": {
+		"formatter": {
+			"enabled": true,
+			"trailingCommas": "none"
+		},
+		"parser": {
+			"allowComments": true
+		}
 	},
 	"formatter": {
 		"enabled": true,
