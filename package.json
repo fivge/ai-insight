@@ -7,14 +7,13 @@
 		"catalog": {}
 	},
 	"scripts": {
-		"dev": "bun --filter @ai-insight/server dev",
-		"deploy": "bun --filter @ai-insight/server deploy",
-		"db:generate": "bun --filter @ai-insight/server db:generate",
-		"db:migrate:local": "bun --filter @ai-insight/server db:migrate:local",
-		"db:migrate:remote": "bun --filter @ai-insight/server db:migrate:remote",
-		"cf-typegen": "bun --filter @ai-insight/server cf-typegen",
-		"better-auth-gen-schema": "bun --filter @ai-insight/server better-auth-gen-schema",
-		"lint": "bun --filter @ai-insight/server lint",
-		"test": "bun --filter @ai-insight/server test"
+		"lint": "biome ci"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.4.5",
+		"@types/node": "^25.9.1",
+		"typescript": "^6.0.3",
+		"vitest": "^4.1.7",
+		"wrangler": "^4.70.0"
 	}
 }
