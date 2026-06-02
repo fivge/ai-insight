@@ -44,31 +44,33 @@
 ### 当前结构
 
 ```
-ai-insight/
-├── src/
-│   ├── main.ts               # 应用入口
-│   ├── types.ts              # 全局类型 (HonoEnv)
-│   ├── core/                 # 核心与基础设施层
-│   │   ├── api/              #   HTTP 响应与错误工具
-│   │   ├── consts/           #   全局常量
-│   │   ├── middleware/       #   中间件服务
-│   │   ├── auth/             #   Better Auth 集成
-│   │   └── factory/          #   Hono Factory (Env 类型绑定)
-│   ├── db/                   # 数据层
-│   │   └── schema/           # Drizzle 表定义
-│   └── routes/               # 路由定义
-│       ├── index.ts          # 路由聚合 (/api)
-│       ├── auth/             # 认证路由
-│       └── ideas/            # 业务路由
-├── drizzle/                  # 迁移文件 (自动生成)
-├── scripts/                  # 辅助脚本
-├── _test/                    # HTTP 测试文件
-├── docs/                     # 项目文档
-├── biome.json                # Biome 配置
-├── drizzle.config.ts         # Drizzle Kit 配置
-├── tsconfig.json             # TypeScript 配置
-├── wrangler.jsonc             # Cloudflare Workers 配置
-└── package.json
+ai-insight/                       # 根目录 (Bun Workspace)
+├── package.json                  # 根目录配置与代理脚本
+├── packages/
+│   └── server/                   # 后端 API 服务子包
+│       ├── src/                  # 业务逻辑代码
+│       │   ├── main.ts           # 应用入口
+│       │   ├── types.ts          # 全局类型 (HonoEnv)
+│       │   ├── core/             # 核心与基础设施层
+│       │   │   ├── api/          #   HTTP 响应与错误工具
+│       │   │   ├── consts/       #   全局常量
+│       │   │   ├── middleware/   #   中间件服务
+│       │   │   ├── auth/         #   Better Auth 集成
+│       │   │   └── factory/      #   Hono Factory (Env 类型绑定)
+│       │   ├── db/               # 数据层
+│       │   │   └── schema/       # Drizzle 表定义
+│       │   └── routes/           # 路由定义
+│       │       ├── index.ts      # 路由聚合 (/api)
+│       │       ├── auth/         # 认证路由
+│       │       └── ideas/        # 业务路由
+│       ├── drizzle/              # 迁移文件 (自动生成)
+│       ├── scripts/              # 辅助脚本
+│       ├── docs/                 # 项目文档
+│       ├── biome.json            # Biome 配置
+│       ├── drizzle.config.ts     # Drizzle Kit 配置
+│       ├── tsconfig.json         # TypeScript 配置
+│       ├── wrangler.jsonc        # Cloudflare Workers 配置
+│       └── package.json          # 子包配置及本地脚本
 ```
 
 ### 推荐的演进结构

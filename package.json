@@ -1,33 +1,20 @@
 {
 	"name": "ai-insight",
-	"type": "module",
+	"workspaces": {
+		"packages": [
+			"packages/*"
+		],
+		"catalog": {}
+	},
 	"scripts": {
-		"dev": "wrangler dev --env local",
-		"deploy": "wrangler deploy --minify --env production",
-		"db:generate": "bunx drizzle-kit generate",
-		"db:migrate:local": "bunx wrangler d1 migrations apply DB --local --env local",
-		"db:migrate:remote": "bunx drizzle-kit migrate",
-		"cf-typegen": "wrangler types --env-interface CloudflareBindings",
-		"better-auth-gen-schema": "bunx --bun auth generate --config src/core/auth/config.cli.ts --output ./src/db/schema/auth-schema.ts --yes",
-		"lint": "tsc --noEmit && biome ci",
-		"test": "vitest"
-	},
-	"dependencies": {
-		"@hono/zod-validator": "^0.8.0",
-		"better-auth": "1.6.11",
-		"dotenv": "^17.3.1",
-		"drizzle-orm": "^0.45.1",
-		"hono": "^4.12.2",
-		"nanoid": "^5.1.6",
-		"zod": "^4.4.3"
-	},
-	"devDependencies": {
-		"@biomejs/biome": "2.4.4",
-		"@cloudflare/vitest-pool-workers": "^0.16.10",
-		"@types/node": "^25.9.1",
-		"drizzle-kit": "^0.31.9",
-		"typescript": "^6.0.3",
-		"vitest": "^4.1.7",
-		"wrangler": "^4.4.0"
+		"dev": "bun --filter @ai-insight/server dev",
+		"deploy": "bun --filter @ai-insight/server deploy",
+		"db:generate": "bun --filter @ai-insight/server db:generate",
+		"db:migrate:local": "bun --filter @ai-insight/server db:migrate:local",
+		"db:migrate:remote": "bun --filter @ai-insight/server db:migrate:remote",
+		"cf-typegen": "bun --filter @ai-insight/server cf-typegen",
+		"better-auth-gen-schema": "bun --filter @ai-insight/server better-auth-gen-schema",
+		"lint": "bun --filter @ai-insight/server lint",
+		"test": "bun --filter @ai-insight/server test"
 	}
 }

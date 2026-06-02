@@ -1,135 +1,41 @@
-# AI insight
+# AI Insight (Bun Workspace)
 
-## 0x01 quick start
+Bun Workspace monorepo 架构，当前包含子包：
 
-```bash
-bun i
+- **[@ai-insight/server](packages/server)** — Hono + Cloudflare Workers + Drizzle ORM 后端服务
 
-bun dev
+## 项目结构
 
-bun run deploy
+```text
+ai-insight/
+├── packages/
+│   └── server/            # 后端 API 服务 (@ai-insight/server)
+│       ├── src/           # 业务逻辑
+│       ├── test/          # 测试
+│       ├── docs/          # 架构与测试文档
+│       ├── wrangler.jsonc # Cloudflare 配置
+│       └── package.json
+├── package.json           # Workspace 根配置 & 代理脚本
+├── bun.lock
+└── AGENTS.md              # AI 协作规范
 ```
 
-## 0x02 env
+## 常用命令
 
-<https://developers.cloudflare.com/workers/configuration/environment-variables/>
+根目录 `package.json` 已配置代理脚本，所有命令均在项目根目录执行：
 
-### process.env
+| 命令 | 说明 |
+| --- | --- |
+| `bun dev` | 启动本地 Wrangler 开发服务器 |
+| `bun run test` | 运行 Vitest 测试 |
+| `bun lint` | TypeScript 类型检查 + Biome 格式检查 |
+| `bun run deploy` | 部署到 Cloudflare Workers |
+| `bun db:generate` | 生成 Drizzle 迁移文件 |
+| `bun db:migrate:local` | 应用本地 D1 数据库迁移 |
+| `bun db:migrate:remote` | 应用远程生产数据库迁移 |
+| `bun cf-typegen` | 生成 Cloudflare Bindings 类型声明 |
+| `bun better-auth-gen-schema` | 生成 Better Auth 数据库 Schema |
 
-`.dev.vars`
+## 贡献规范
 
-When you enable nodejs_compat and the nodejs_compat_populate_process_env compatibility flag (enabled by default for compatibility dates on or after 2025-04-01), environment variables are available via the global process.env.
-
-### `Bindings` type
-
-```bash
-bun run cf-typegen
-```
-
-<https://hono.dev/docs/helpers/factory>
-
-## 0x03 cloudflare worker
-
-> nodejs compat
-
-<https://developers.cloudflare.com/workers/runtime-apis/nodejs/>
-
-```jsonc
- "compatibility_flags": ["nodejs_compat"],
-```
-
-## 0x04 db & ORM
-
-### 1. d1
-
-#### 1.1 update db
-
-```bash
-# local
-bunx wrangler d1 execute DB --local --file=./db/demo.sql
-bunx wrangler d1 execute DB --local --command="SELECT * FROM Customers"
-
-# remote
-bunx wrangler d1 execute DB --remote --file=./db/demo.sql
-```
-
-```bash
-# delete db local
-rm -rf .wrangler/state/v3/d1
-
-# delete db remote
-bunx wrangler d1 delete DB
-
-# delete worker
-bunx wrangler delete ai-insight
-```
-
-#### 1.2 update db with ORM
-
-add/edit a schema in `src/db/schema`, and update db local/remote
-
-```bash
-bun db:generate
-bun db:migrate:local
-bun db:migrate:remote
-```
-
-### 2. ORM
-
-> demo
-
-```typescript
-app.get("/user", async (c) => {
-  const db = drizzle(c.env.DB);
-  const result = await db.select().from(users).all();
-  return c.json({ foo: "bar", result });
-});
-```
-
-## 0x05 middleware
-
-### 1. auth
-
-#### `better-auth` integrations
-
-<https://github.com/better-auth/better-auth>
-
-1. update config
-2. generate ORM schema
-3. update db
-4. snake case mapping
-
-> create secret
-
-```bash
-bunx auth secret
-# or like
-openssl rand -base64 32
-```
-
-> generate schema
-
-```bash
-bun better-auth-gen-schema
-# or
-bunx --bun auth generate --config src/core/auth/config.cli.ts --output ./src/db/schema/auth-schema.ts --yes
-```
-
-```bash
-bunx --bun auth@latest generate --config src/core/auth/auth-config.ts --output ./src/db/schema/
-bunx --bun auth generate --config src/core/auth/config.cli.ts --output ./src/db/schema/auth-schema.ts
-```
-
-> snake case mapping
-
-```bash
-bun run scripts/generate-mapping.ts
-```
-
-update `src/core/auth/index.ts`
-
-## 0x06 upgrade
-
-```bash
-bun x auth upgrade
-```
+请阅读 [AGENTS.md](AGENTS.md)。
