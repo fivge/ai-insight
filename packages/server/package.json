@@ -9,7 +9,7 @@
 		"db:migrate:remote": "bunx drizzle-kit migrate",
 		"cf-typegen": "wrangler types --env-interface CloudflareBindings",
 		"better-auth-gen-schema": "bunx --bun auth generate --config src/core/auth/config.cli.ts --output ./src/db/schema/auth-schema.ts --yes",
-		"lint": "tsc --noEmit && biome ci",
+		"tslint": "tsc --noEmit",
 		"test": "vitest"
 	},
 	"dependencies": {

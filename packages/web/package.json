@@ -10,9 +10,7 @@
 		"build": "vite build",
 		"preview": "vite preview",
 		"test": "vitest run",
-		"format": "biome format",
-		"lint": "biome lint",
-		"check": "biome check",
+		"tslint": "tsc --noEmit",
 		"deploy": "bun run build && wrangler deploy"
 	},
 	"dependencies": {
