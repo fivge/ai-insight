@@ -1,16 +1,27 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
 import optimizeLocales from "@react-aria/optimize-locales-plugin";
-// import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import macros from "unplugin-parcel-macros";
-import { defineConfig } from "vite";
+import { defineConfig, type PluginOption } from "vite";
+
+// biome-ignore lint/suspicious/noExplicitAny: any
+function withNormalizedMacroIds(plugin: any): PluginOption {
+	return {
+		...plugin,
+		name: `${plugin.name}-normalized-ids`,
+		transform(code, id) {
+			return plugin.transform?.call(this, code, id.replace(/\?.*$/, ""));
+		},
+	};
+}
 
 const config = defineConfig({
 	resolve: { tsconfigPaths: true },
 	plugins: [
-		macros.vite(), // Must be first!
+		// macros.vite(), // Must be first!
+		withNormalizedMacroIds(macros.vite()), // Must be first!
 		{
 			...optimizeLocales.vite({
 				locales: ["en-US", "zh-CN"],
@@ -19,7 +30,6 @@ const config = defineConfig({
 		},
 		devtools(),
 		cloudflare({ viteEnvironment: { name: "ssr" } }),
-		// tailwindcss(),
 		tanstackStart(),
 		viteReact(),
 	],
