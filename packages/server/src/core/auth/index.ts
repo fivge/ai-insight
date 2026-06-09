@@ -59,4 +59,5 @@ export const auth = (c: Context<HonoEnv>) =>
 		// --- snake_case mapping end ---
 		baseURL: c.env.BETTER_AUTH_URL,
 		secret: c.env.BETTER_AUTH_SECRET,
+		trustedOrigins: [c.env.WEB_URL],
 	});

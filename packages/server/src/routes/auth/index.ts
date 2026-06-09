@@ -6,7 +6,7 @@ const authApp = honoFactory.createApp();
 
 authApp.use("/api/auth/*", async (c, next) => {
 	const corsMiddleware = cors({
-		origin: c.env.CORS_ORIGIN,
+		origin: c.env.WEB_URL,
 		allowHeaders: ["Content-Type", "Authorization"],
 		allowMethods: ["POST", "GET", "OPTIONS"],
 		exposeHeaders: ["Content-Length"],

@@ -14,7 +14,22 @@ const app = honoFactory.createApp({ strict: false });
 app.use(requestId());
 app.use(logger());
 app.use(secureHeaders());
-app.use("/*", cors());
+app.use(
+	"/*",
+	cors({
+		origin: (origin) => {
+			// TODO: more safe
+			if (
+				origin.startsWith("http://localhost:") ||
+				origin.startsWith("http://127.0.0.1:")
+			) {
+				return origin;
+			}
+			return origin;
+		},
+		credentials: true,
+	}),
+);
 app.use("/*", httpResponseMiddleware);
 
 app.get("/ping", (c) => {

@@ -13,6 +13,10 @@
 		"jsxImportSource": "hono/jsx",
 		"paths": {
 			"@/*": ["./src/*"]
-		}
+		},
+		"composite": true,
+		"noEmit": false,
+		"emitDeclarationOnly": true,
+		"declarationDir": "./dist"
 	}
 }

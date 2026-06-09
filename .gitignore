@@ -1,5 +1,9 @@
 # prod
 dist/
+tsconfig.tsbuildinfo
+dist-ssr/
+.output
+.vinxi
 
 # dev
 .yarn/
@@ -14,6 +18,7 @@ dist/
 # deps
 node_modules/
 .wrangler
+.tanstack
 
 # env
 .env
@@ -36,3 +41,7 @@ worker-configuration.d.ts
 
 # tests
 .vitest/
+
+# wtf
+__unconfig*
+todos.json

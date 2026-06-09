@@ -15,6 +15,7 @@
 	},
 	"dependencies": {
 		"@cloudflare/vite-plugin": "^1.26.0",
+		"@lukemorales/query-key-factory": "^1.3.4",
 		"@react-aria/optimize-locales-plugin": "^1.2.1",
 		"@react-spectrum/s2": "^1.4.0",
 		"@tanstack/react-devtools": "latest",
@@ -26,11 +27,14 @@
 		"@tanstack/react-start": "latest",
 		"@tanstack/router-plugin": "^1.132.0",
 		"better-auth": "catalog:",
+		"hono": "catalog:",
+		"ky": "^2.0.2",
 		"lucide-react": "^0.545.0",
 		"react": "^19.2.0",
 		"react-dom": "^19.2.0"
 	},
 	"devDependencies": {
+		"@ai-insight/server": "workspace:*",
 		"@tanstack/devtools-vite": "latest",
 		"@testing-library/dom": "^10.4.1",
 		"@testing-library/react": "^16.3.0",

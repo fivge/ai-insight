@@ -5,7 +5,8 @@
 			"packages/*"
 		],
 		"catalog": {
-			"better-auth": "1.6.11"
+			"better-auth": "1.6.11",
+			"hono": "^4.12.2"
 		}
 	},
 	"scripts": {
