@@ -2,11 +2,8 @@ import type { TypedResponse } from "hono";
 import { createMiddleware } from "hono/factory";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 
-type IResponseBean<T> = {
-	success: true;
-	data?: T;
-	message?: string;
-};
+import type { IHttpResponse } from "../api";
+
 declare module "hono" {
 	interface Context {
 		ok: <T>(
@@ -15,7 +12,7 @@ declare module "hono" {
 				code?: ContentfulStatusCode;
 				message?: string;
 			},
-		) => Response & TypedResponse<IResponseBean<T>>;
+		) => Response & TypedResponse<IHttpResponse<T>>;
 	}
 }
 
