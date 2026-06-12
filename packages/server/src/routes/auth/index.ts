@@ -18,7 +18,7 @@ authApp.use("/api/auth/*", async (c, next) => {
 
 authApp.on(["GET", "POST"], "/*", async (c) => {
 	const res = await auth(c).handler(c.req.raw);
-	res.headers.delete("set-cookie");
+	// res.headers.delete("set-cookie");
 	return res;
 });
 

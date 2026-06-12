@@ -35,6 +35,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 		],
 	}),
 	shellComponent: RootDocument,
+	ssr: false, // or `defaultSsr: false` on the router
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
