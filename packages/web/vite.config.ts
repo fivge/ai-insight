@@ -30,7 +30,11 @@ const config = defineConfig({
 		},
 		devtools(),
 		cloudflare({ viteEnvironment: { name: "ssr" } }),
-		tanstackStart(),
+		tanstackStart({
+			spa: {
+				enabled: true,
+			},
+		}),
 		viteReact(),
 	],
 	build: {

@@ -9,7 +9,6 @@
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
-		"test": "vitest run",
 		"tslint": "tsc --noEmit",
 		"deploy": "bun run build && wrangler deploy"
 	},
@@ -23,12 +22,10 @@
 		"@tanstack/react-query-devtools": "latest",
 		"@tanstack/react-router": "latest",
 		"@tanstack/react-router-devtools": "latest",
-		"@tanstack/react-router-ssr-query": "latest",
 		"@tanstack/react-start": "latest",
 		"@tanstack/router-plugin": "^1.132.0",
 		"better-auth": "catalog:",
 		"hono": "catalog:",
-		"ky": "^2.0.2",
 		"lucide-react": "^0.545.0",
 		"react": "^19.2.0",
 		"react-dom": "^19.2.0"

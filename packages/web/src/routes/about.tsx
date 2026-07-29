@@ -1,13 +1,19 @@
 import { Button } from "@react-spectrum/s2/Button";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { httpClient } from "@/core/api";
+import { ApiError, httpClient } from "@/core/api";
+import { queries } from "@/core/queries";
 
 export const Route = createFileRoute("/about")({
 	component: About,
 });
 
 function About() {
+	const { isPending, error, data } = useQuery({
+		...queries.ideas.ideasById("71212e07-9a6a-4e54-8ed2-1e83fc4d94a1"),
+	});
+
 	const onClick1 = async (id: string) => {
 		try {
 			const data = await httpClient.ideas[":id"].$get({
@@ -15,8 +21,14 @@ function About() {
 			});
 
 			console.log("******** data", data, data.id);
-		} catch {}
+		} catch (error) {
+			if (error instanceof ApiError) {
+				console.log(error.status, error.message, error.errors);
+			}
+		}
 	};
+
+	console.log("******** useQuery", isPending, error, data);
 
 	return (
 		<div className={style({ flexGrow: 1, backgroundColor: "red-100" })}>

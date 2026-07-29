@@ -6,72 +6,46 @@ import type {
 } from "@ai-insight/server";
 import type { ClientResponse } from "hono/client";
 import { hc } from "hono/client";
-import ky from "ky";
 
-// ---------------------------------------------------------------------------
-// Type-level: recursively unwrap the Hono RPC client
-// ---------------------------------------------------------------------------
+type ExtractResponseData<T> = T extends IHttpResponse<infer Data> ? Data : T;
 
-/** Extract the `data` field from `IHttpResponse<T>` */
-type ExtractData<T> = T extends IHttpResponse<infer D> ? D : T;
-
-/** Unwrap a single RPC method: `(...args) => Promise<ClientResponse<IHttpResponse<T>>>` → `(...args) => Promise<T>` */
 type UnwrapRpcMethod<T> = T extends (
-	...args: infer A
-) => Promise<ClientResponse<infer O, infer _S, infer _F>>
-	? (...args: A) => Promise<ExtractData<O>>
+	...args: infer Args
+) => Promise<ClientResponse<infer Output, infer _Status, infer _Format>>
+	? (...args: Args) => Promise<ExtractResponseData<Output>>
 	: T;
 
-/** Recursively walk the client object and unwrap every `$get / $post / …` leaf */
 type UnwrapClient<T> = {
-	[K in keyof T]: K extends `$${string}`
-		? UnwrapRpcMethod<T[K]>
-		: UnwrapClient<T[K]>;
+	[Key in keyof T]: Key extends `$${string}`
+		? UnwrapRpcMethod<T[Key]>
+		: UnwrapClient<T[Key]>;
 };
 
-// ---------------------------------------------------------------------------
-// Runtime: ky instance + error handling
-// ---------------------------------------------------------------------------
+export type HttpClient = UnwrapClient<IHonoAppClient["api"]>;
 
-const toast = {
-	error: (msg: string) => {
-		if (typeof window !== "undefined") {
-			console.error(msg);
-		}
-	},
+export class ApiError<Errors = unknown> extends Error {
+	readonly status: number;
+	readonly errors: Errors | undefined;
+
+	constructor(
+		message: string,
+		options: {
+			status: number;
+			errors?: Errors;
+			cause?: unknown;
+		},
+	) {
+		super(message, { cause: options.cause });
+		this.name = "ApiError";
+		this.status = options.status;
+		this.errors = options.errors;
+	}
+}
+
+type HttpClientOptions = {
+	baseUrl: string;
+	fetch?: typeof globalThis.fetch;
 };
-
-const apiKy = ky.create({
-	credentials: "include",
-	hooks: {
-		beforeRequest: [() => {}],
-		afterResponse: [
-			async (state) => {
-				const res = state.response;
-
-				if (!res.ok) {
-					const errorData = (await res
-						.clone()
-						.json()
-						.catch(() => null)) as IHttpError;
-
-					const errorMsg = errorData.message ?? res.statusText;
-
-					toast.error(errorMsg);
-
-					if (res.status === 401) {
-						// TODO 401
-						// window.location.href = "/login";
-					}
-				}
-			},
-		],
-	},
-});
-
-// ---------------------------------------------------------------------------
-// Runtime: recursive Proxy that auto-unwraps `.json().data`
-// ---------------------------------------------------------------------------
 
 const RPC_METHODS = new Set([
 	"$get",
@@ -83,44 +57,114 @@ const RPC_METHODS = new Set([
 	"$head",
 ]);
 
-function createUnwrapProxy(target: unknown): unknown {
-	return new Proxy(target as object, {
-		get(obj, prop, receiver) {
-			const value = Reflect.get(obj, prop, receiver);
+function isObject(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null;
+}
 
-			// Intercept $get / $post / … calls: auto .json() then unwrap .data
-			if (typeof prop === "string" && RPC_METHODS.has(prop)) {
+function isHttpError(value: unknown): value is IHttpError {
+	return isObject(value) && value.success === false;
+}
+
+async function readResponseBody(response: Response): Promise<unknown> {
+	const text = await response.text();
+
+	if (!text) {
+		return undefined;
+	}
+
+	try {
+		return JSON.parse(text);
+	} catch {
+		return text;
+	}
+}
+
+async function unwrapResponse(response: Response): Promise<unknown> {
+	const body = await readResponseBody(response);
+
+	if (!response.ok) {
+		const error = isHttpError(body) ? body : undefined;
+
+		throw new ApiError(
+			error?.message ||
+				response.statusText ||
+				`Request failed with status ${response.status}`,
+			{
+				status: response.status,
+				errors: error?.errors,
+			},
+		);
+	}
+
+	if (isObject(body) && body.success === true) {
+		return body.data;
+	}
+
+	return body;
+}
+
+function isProxyTarget(
+	value: unknown,
+): value is object | ((...args: unknown[]) => unknown) {
+	return (
+		(typeof value === "object" && value !== null) || typeof value === "function"
+	);
+}
+
+function createClientProxy(target: object): unknown {
+	return new Proxy(target, {
+		get(object, property, receiver) {
+			const value = Reflect.get(object, property, receiver);
+
+			if (
+				typeof property === "string" &&
+				RPC_METHODS.has(property) &&
+				typeof value === "function"
+			) {
 				return async (...args: unknown[]) => {
-					const res = await (value as (...a: unknown[]) => Promise<Response>)(
-						...args,
-					);
-					const json = (await res.json()) as IHttpResponse<unknown>;
-					return json.data;
+					try {
+						const response = (await Reflect.apply(
+							value,
+							object,
+							args,
+						)) as Response;
+
+						return await unwrapResponse(response);
+					} catch (error) {
+						if (error instanceof ApiError) {
+							throw error;
+						}
+
+						throw new ApiError(
+							error instanceof Error ? error.message : "Network request failed",
+							{
+								status: 0,
+								cause: error,
+							},
+						);
+					}
 				};
 			}
 
-			// For nested path segments (e.g. `api.ideas[":id"]`), keep proxying
-			if (typeof value === "object" && value !== null) {
-				return createUnwrapProxy(value);
-			}
-
-			return value;
+			return isProxyTarget(value) ? createClientProxy(value) : value;
 		},
 	});
 }
 
-// ---------------------------------------------------------------------------
-// Build & export
-// ---------------------------------------------------------------------------
+export function createHttpClient({
+	baseUrl,
+	fetch: customFetch,
+}: HttpClientOptions): HttpClient {
+	const rawClient = hc<IHonoAppType>(baseUrl, {
+		fetch: customFetch,
+		init: {
+			credentials: "include",
+		},
+	}) as IHonoAppClient;
 
-const hcWithType = (...args: Parameters<typeof hc>): IHonoAppClient =>
-	hc<IHonoAppType>(...args);
+	return createClientProxy(rawClient.api) as HttpClient;
+}
 
-const rawClient = hcWithType(import.meta.env.VITE_SERVER_URL, {
-	fetch: apiKy,
+export const httpClient = createHttpClient({
+	baseUrl: import.meta.env.VITE_SERVER_URL ?? "",
 });
-
-/** Type-safe HTTP client — every `$get / $post / …` auto-unwraps `IHttpResponse` and returns `data` directly. */
-export const httpClient = createUnwrapProxy(rawClient.api) as UnwrapClient<
-	IHonoAppClient["api"]
->;
