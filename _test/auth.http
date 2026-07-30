@@ -30,3 +30,14 @@ Content-Type: application/json
     "name": "demo",
     "password": "passwd1234!"
 }
+
+### sign-up
+POST {{url}}/sign-up/email
+Content-Type: application/json
+
+{
+    "username": "demo",
+    "email": "demo2@0x64.in",
+    "name": "demo",
+    "password": "passwd1234!"
+}

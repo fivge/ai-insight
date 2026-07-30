@@ -1,64 +1,73 @@
 import { Button } from "@react-spectrum/s2/Button";
 import { Form } from "@react-spectrum/s2/Form";
+import { Content, Heading, InlineAlert } from "@react-spectrum/s2/InlineAlert";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { TextField } from "@react-spectrum/s2/TextField";
-import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { type FormEvent, useState } from "react";
 import { authClient } from "@/core/auth";
 
-export default function SignUpPage() {
+interface SignUpPageProps {
+	redirect: string;
+}
+
+function getErrorMessage(error: unknown, fallback: string) {
+	return error instanceof Error && error.message ? error.message : fallback;
+}
+
+export default function SignUpPage({ redirect }: SignUpPageProps) {
+	const navigate = useNavigate();
+	const router = useRouter();
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const [password, setPassword] = useState("");
 
-	const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		setIsLoading(true);
-		setError(null);
 
-		setIsLoading(false);
-		const target = event.target as HTMLFormElement;
-		const formData = new FormData(target);
-		const email = formData.get("email") as string;
-		const username = formData.get("username") as string;
-		const password = formData.get("password") as string;
-		const confirmPassword = formData.get("confirmPassword") as string;
-
-		if (!email || !username || !password || !confirmPassword) {
-			setError("All fields are required.");
+		if (isLoading) {
 			return;
 		}
 
-		if (password !== confirmPassword) {
+		const formData = new FormData(event.currentTarget);
+		const email = String(formData.get("email") ?? "").trim();
+		const username = String(formData.get("username") ?? "").trim();
+		const submittedPassword = String(formData.get("password") ?? "");
+		const confirmPassword = String(formData.get("confirmPassword") ?? "");
+
+		if (submittedPassword !== confirmPassword) {
 			setError("Passwords do not match.");
 			return;
 		}
 
-		const { data, error } = await authClient.signUp.email(
-			{
-				email, // user email address
-				password, // user password -> min 8 characters by default
-				name: username, // user display name
-				// image, // User image URL (optional)
-				callbackURL: "/about", // A URL to redirect to after the user verifies their email (optional)
-			},
-			{
-				onRequest: () => {
-					//show loading
-				},
-				onSuccess: () => {
-					//redirect to the dashboard or sign in page
-				},
-				onError: (ctx) => {
-					// display the error message
-					alert(ctx.error.message);
-				},
-			},
-		);
+		setIsLoading(true);
+		setError(null);
 
-		console.log("Sign Up Response:", { data, error });
+		try {
+			const result = await authClient.signUp.email({
+				email,
+				password: submittedPassword,
+				name: username,
+				username,
+			});
 
-		// Mock registration submit representation
-		// alert(`Mock Registration Submitted for: ${username} (${email})`);
+			if (result.error) {
+				setError(result.error.message || "Unable to create your account.");
+				return;
+			}
+
+			await router.invalidate();
+			await navigate({ to: redirect, replace: true });
+		} catch (error) {
+			setError(
+				getErrorMessage(
+					error,
+					"Unable to reach the authentication service. Please try again.",
+				),
+			);
+		} finally {
+			setIsLoading(false);
+		}
 	};
 
 	return (
@@ -119,18 +128,14 @@ export default function SignUpPage() {
 
 				<Form onSubmit={handleSubmit}>
 					{error && (
-						<div
-							className={style({
-								font: "body-sm",
-								color: "negative",
-								backgroundColor: "negative-subtle",
-								padding: 12,
-								borderRadius: "sm",
-								marginBottom: 16,
-							})}
+						<InlineAlert
+							variant="negative"
+							autoFocus
+							styles={style({ width: "full" })}
 						>
-							{error}
-						</div>
+							<Heading>Unable to create account</Heading>
+							<Content>{error}</Content>
+						</InlineAlert>
 					)}
 					<TextField
 						name="email"
@@ -145,6 +150,10 @@ export default function SignUpPage() {
 						name="username"
 						label="Username"
 						isRequired
+						minLength={3}
+						maxLength={30}
+						pattern="[A-Za-z0-9_.]+"
+						description="Use 3-30 letters, numbers, underscores, or periods."
 						size="L"
 						placeholder="Choose a username"
 						styles={style({ width: "full" })}
@@ -154,6 +163,10 @@ export default function SignUpPage() {
 						label="Password"
 						type="password"
 						isRequired
+						minLength={8}
+						value={password}
+						onChange={setPassword}
+						description="Use at least 8 characters."
 						size="L"
 						placeholder="Create a password"
 						styles={style({ width: "full" })}
@@ -163,6 +176,10 @@ export default function SignUpPage() {
 						label="Confirm Password"
 						type="password"
 						isRequired
+						minLength={8}
+						validate={(value) =>
+							value === password ? null : "Passwords do not match."
+						}
 						size="L"
 						placeholder="Re-enter your password"
 						styles={style({ width: "full" })}
@@ -191,6 +208,7 @@ export default function SignUpPage() {
 					<span>Already have an account?</span>
 					<Link
 						to="/login"
+						search={{ redirect }}
 						className={style({
 							color: "accent",
 							textDecoration: "none",

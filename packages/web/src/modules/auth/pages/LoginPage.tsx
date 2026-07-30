@@ -1,60 +1,62 @@
 import { Button } from "@react-spectrum/s2/Button";
 import { Form } from "@react-spectrum/s2/Form";
+import { Content, Heading, InlineAlert } from "@react-spectrum/s2/InlineAlert";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { TextField } from "@react-spectrum/s2/TextField";
-import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { type FormEvent, useState } from "react";
 import { authClient } from "@/core/auth";
 
-export default function LoginPage() {
+interface LoginPageProps {
+	redirect: string;
+}
+
+function getErrorMessage(error: unknown, fallback: string) {
+	return error instanceof Error && error.message ? error.message : fallback;
+}
+
+export default function LoginPage({ redirect }: LoginPageProps) {
+	const navigate = useNavigate();
+	const router = useRouter();
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
-	const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		setIsLoading(true);
-		setError(null);
 
-		setIsLoading(false);
-		const target = event.target as HTMLFormElement;
-		const formData = new FormData(target);
-		const identifier = formData.get("identifier") as string;
-		const password = formData.get("password") as string;
-
-		if (!identifier || !password) {
-			setError("Username/Email and password are required.");
+		if (isLoading) {
 			return;
 		}
 
-		const { data, error } = await authClient.signIn.email(
-			{
-				/**
-				 * The user email
-				 */
-				email: identifier,
-				/**
-				 * The user password
-				 */
-				password,
-				/**
-				 * A URL to redirect to after the user verifies their email (optional)
-				 */
-				// callbackURL: "/about",
-				/**
-				 * remember the user session after the browser is closed.
-				 * @default true
-				 */
-				// rememberMe: false,
-			},
-			{
-				//callbacks
-			},
-		);
+		const formData = new FormData(event.currentTarget);
+		const identifier = String(formData.get("identifier") ?? "").trim();
+		const password = String(formData.get("password") ?? "");
 
-		console.log("Login Response:", { data, error });
-		// router.history.push(search.redirect)
-		// Mock login submit representation
-		// alert(`Mock Login Submitted for: ${identifier}`);
+		setIsLoading(true);
+		setError(null);
+
+		try {
+			const result = identifier.includes("@")
+				? await authClient.signIn.email({ email: identifier, password })
+				: await authClient.signIn.username({ username: identifier, password });
+
+			if (result.error) {
+				setError(result.error.message || "Unable to sign in.");
+				return;
+			}
+
+			await router.invalidate();
+			await navigate({ to: redirect, replace: true });
+		} catch (error) {
+			setError(
+				getErrorMessage(
+					error,
+					"Unable to reach the authentication service. Please try again.",
+				),
+			);
+		} finally {
+			setIsLoading(false);
+		}
 	};
 
 	return (
@@ -115,23 +117,20 @@ export default function LoginPage() {
 
 				<Form onSubmit={handleSubmit}>
 					{error && (
-						<div
-							className={style({
-								font: "body-sm",
-								color: "negative",
-								backgroundColor: "negative-subtle",
-								padding: 12,
-								borderRadius: "sm",
-								marginBottom: 16,
-							})}
+						<InlineAlert
+							variant="negative"
+							autoFocus
+							styles={style({ width: "full" })}
 						>
-							{error}
-						</div>
+							<Heading>Unable to sign in</Heading>
+							<Content>{error}</Content>
+						</InlineAlert>
 					)}
 					<TextField
 						name="identifier"
 						label="Username or Email"
 						isRequired
+						minLength={3}
 						size="L"
 						placeholder="Enter your username or email"
 						styles={style({ width: "full" })}
@@ -141,6 +140,7 @@ export default function LoginPage() {
 						label="Password"
 						type="password"
 						isRequired
+						minLength={8}
 						size="L"
 						placeholder="Enter your password"
 						styles={style({ width: "full" })}
@@ -169,6 +169,7 @@ export default function LoginPage() {
 					<span>Don't have an account?</span>
 					<Link
 						to="/signup"
+						search={{ redirect }}
 						className={style({
 							color: "accent",
 							textDecoration: "none",

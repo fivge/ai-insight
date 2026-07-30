@@ -1,19 +1,15 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { authClient } from "@/core/auth";
+import { hasAuthSession } from "@/core/auth";
 
 export const Route = createFileRoute("/_authed")({
 	beforeLoad: async ({ location }) => {
-		const { data } = await authClient.getSession();
-
-		if (!data) {
+		if (!(await hasAuthSession())) {
 			throw redirect({
 				to: "/login",
 				search: {
-					redirect: location.pathname,
+					redirect: location.href,
 				},
 			});
 		}
-
-		return data;
 	},
 });

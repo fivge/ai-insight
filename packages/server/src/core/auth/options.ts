@@ -10,5 +10,17 @@ export const betterAuthOptions: BetterAuthOptions = {
 	emailAndPassword: {
 		enabled: true,
 	},
-	plugins: [username(), bearer()],
+	plugins: [
+		username({
+			schema: {
+				user: {
+					fields: {
+						username: "username",
+						displayUsername: "display_username",
+					},
+				},
+			},
+		}),
+		bearer(),
+	],
 };

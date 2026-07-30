@@ -45,3 +45,4 @@ worker-configuration.d.ts
 # wtf
 __unconfig*
 todos.json
+.rest-client/

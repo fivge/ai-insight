@@ -11,8 +11,29 @@ function withNormalizedMacroIds(plugin: any): PluginOption {
 	return {
 		...plugin,
 		name: `${plugin.name}-normalized-ids`,
-		transform(code, id) {
-			return plugin.transform?.call(this, code, id.replace(/\?.*$/, ""));
+		async transform(code, id) {
+			const [filePath, query] = id.split("?", 2);
+			// Keep TanStack's split modules distinct while preserving a valid file
+			// extension for the Parcel macro transformer.
+			const macroId = query
+				? filePath.replace(
+						/(\.[^./]+)$/,
+						`.macro-${query.replaceAll(/[^a-zA-Z0-9_-]/g, "-")}$1`,
+					)
+				: filePath;
+
+			const result = await plugin.transform?.call(this, code, macroId);
+
+			// SPA styles are emitted by the client build. Virtual CSS imports must
+			// not leak into the subsequent Cloudflare SSR bundle.
+			if (this.environment.name === "ssr" && result?.code) {
+				return {
+					...result,
+					code: result.code.replaceAll(/\nimport "macro-[^"]+\.css";/g, ""),
+				};
+			}
+
+			return result;
 		},
 	};
 }
