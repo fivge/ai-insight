@@ -1,7 +1,7 @@
 import { Button } from "@react-spectrum/s2/Button";
 import { Content, Heading, InlineAlert } from "@react-spectrum/s2/InlineAlert";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	createFileRoute,
 	useNavigate,
@@ -19,6 +19,7 @@ export const Route = createFileRoute("/about")({
 function About() {
 	const navigate = useNavigate();
 	const router = useRouter();
+	const queryClient = useQueryClient();
 	const { data: session } = authClient.useSession();
 	const [isSigningOut, setIsSigningOut] = useState(false);
 	const [signOutError, setSignOutError] = useState<string | null>(null);
@@ -46,6 +47,7 @@ function About() {
 				return;
 			}
 
+			queryClient.clear();
 			await router.invalidate();
 			await navigate({
 				to: "/login",

@@ -10,6 +10,7 @@
 		"build": "vite build",
 		"preview": "vite preview",
 		"tslint": "tsc --noEmit",
+		"test": "vitest",
 		"deploy": "bun run build && wrangler deploy"
 	},
 	"dependencies": {

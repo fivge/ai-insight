@@ -16,6 +16,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthedDashboardRouteImport } from './routes/_authed/dashboard'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
+import { Route as AuthedIdeasNewRouteImport } from './routes/_authed/ideas/new'
+import { Route as AuthedIdeasIdeaIdRouteImport } from './routes/_authed/ideas/$ideaId'
+import { Route as AuthedIdeasIdeaIdEditRouteImport } from './routes/_authed/ideas/$ideaId_.edit'
 
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
@@ -50,6 +53,21 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthedIdeasNewRoute = AuthedIdeasNewRouteImport.update({
+  id: '/ideas/new',
+  path: '/ideas/new',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedIdeasIdeaIdRoute = AuthedIdeasIdeaIdRouteImport.update({
+  id: '/ideas/$ideaId',
+  path: '/ideas/$ideaId',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedIdeasIdeaIdEditRoute = AuthedIdeasIdeaIdEditRouteImport.update({
+  id: '/ideas/$ideaId_/edit',
+  path: '/ideas/$ideaId/edit',
+  getParentRoute: () => AuthedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -57,6 +75,9 @@ export interface FileRoutesByFullPath {
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/dashboard': typeof AuthedDashboardRoute
+  '/ideas/$ideaId': typeof AuthedIdeasIdeaIdRoute
+  '/ideas/new': typeof AuthedIdeasNewRoute
+  '/ideas/$ideaId/edit': typeof AuthedIdeasIdeaIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -64,6 +85,9 @@ export interface FileRoutesByTo {
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/dashboard': typeof AuthedDashboardRoute
+  '/ideas/$ideaId': typeof AuthedIdeasIdeaIdRoute
+  '/ideas/new': typeof AuthedIdeasNewRoute
+  '/ideas/$ideaId/edit': typeof AuthedIdeasIdeaIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -74,12 +98,31 @@ export interface FileRoutesById {
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
   '/_authed/dashboard': typeof AuthedDashboardRoute
+  '/_authed/ideas/$ideaId': typeof AuthedIdeasIdeaIdRoute
+  '/_authed/ideas/new': typeof AuthedIdeasNewRoute
+  '/_authed/ideas/$ideaId_/edit': typeof AuthedIdeasIdeaIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/login' | '/signup' | '/dashboard'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/login'
+    | '/signup'
+    | '/dashboard'
+    | '/ideas/$ideaId'
+    | '/ideas/new'
+    | '/ideas/$ideaId/edit'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/login' | '/signup' | '/dashboard'
+  to:
+    | '/'
+    | '/about'
+    | '/login'
+    | '/signup'
+    | '/dashboard'
+    | '/ideas/$ideaId'
+    | '/ideas/new'
+    | '/ideas/$ideaId/edit'
   id:
     | '__root__'
     | '/'
@@ -89,6 +132,9 @@ export interface FileRouteTypes {
     | '/_auth/login'
     | '/_auth/signup'
     | '/_authed/dashboard'
+    | '/_authed/ideas/$ideaId'
+    | '/_authed/ideas/new'
+    | '/_authed/ideas/$ideaId_/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -149,6 +195,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_authed/ideas/new': {
+      id: '/_authed/ideas/new'
+      path: '/ideas/new'
+      fullPath: '/ideas/new'
+      preLoaderRoute: typeof AuthedIdeasNewRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/ideas/$ideaId': {
+      id: '/_authed/ideas/$ideaId'
+      path: '/ideas/$ideaId'
+      fullPath: '/ideas/$ideaId'
+      preLoaderRoute: typeof AuthedIdeasIdeaIdRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/ideas/$ideaId_/edit': {
+      id: '/_authed/ideas/$ideaId_/edit'
+      path: '/ideas/$ideaId/edit'
+      fullPath: '/ideas/$ideaId/edit'
+      preLoaderRoute: typeof AuthedIdeasIdeaIdEditRouteImport
+      parentRoute: typeof AuthedRoute
+    }
   }
 }
 
@@ -166,10 +233,16 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
 interface AuthedRouteChildren {
   AuthedDashboardRoute: typeof AuthedDashboardRoute
+  AuthedIdeasIdeaIdRoute: typeof AuthedIdeasIdeaIdRoute
+  AuthedIdeasNewRoute: typeof AuthedIdeasNewRoute
+  AuthedIdeasIdeaIdEditRoute: typeof AuthedIdeasIdeaIdEditRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedDashboardRoute: AuthedDashboardRoute,
+  AuthedIdeasIdeaIdRoute: AuthedIdeasIdeaIdRoute,
+  AuthedIdeasNewRoute: AuthedIdeasNewRoute,
+  AuthedIdeasIdeaIdEditRoute: AuthedIdeasIdeaIdEditRoute,
 }
 
 const AuthedRouteWithChildren =
