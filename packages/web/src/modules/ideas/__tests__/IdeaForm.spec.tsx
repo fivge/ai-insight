@@ -1,4 +1,3 @@
-import { Provider } from "@react-spectrum/s2/Provider";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { IdeaForm } from "../components/IdeaForm";
@@ -8,17 +7,15 @@ function renderForm(
 ) {
 	const onSubmit = vi.fn();
 	const view = render(
-		<Provider>
-			<IdeaForm
-				initialContent="A thought"
-				submitLabel="Save"
-				submitError={null}
-				isPending={false}
-				onSubmit={onSubmit}
-				onCancel={vi.fn()}
-				{...options}
-			/>
-		</Provider>,
+		<IdeaForm
+			initialContent="A thought"
+			submitLabel="Save"
+			submitError={null}
+			isPending={false}
+			onSubmit={onSubmit}
+			onCancel={vi.fn()}
+			{...options}
+		/>,
 	);
 	const form = view.container.querySelector("form");
 	if (!form) throw new Error("Form unavailable");

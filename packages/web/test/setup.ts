@@ -1,7 +1,7 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 
-// JSDOM does not implement the layout APIs used by S2's responsive fields.
+// JSDOM does not implement ResizeObserver or matchMedia used by floating/responsive UI primitives.
 vi.stubGlobal(
 	"ResizeObserver",
 	class {

@@ -1,6 +1,4 @@
-import { Button } from "@react-spectrum/s2/Button";
-import { Content, Heading, InlineAlert } from "@react-spectrum/s2/InlineAlert";
-import { style } from "@react-spectrum/s2/style" with { type: "macro" };
+import { css } from "@styled-system/css";
 import { useQueryClient } from "@tanstack/react-query";
 import {
 	createFileRoute,
@@ -11,6 +9,7 @@ import {
 	useRouter,
 } from "@tanstack/react-router";
 import { useState } from "react";
+import { Alert, Button } from "@/components/ui";
 import { authClient, DEFAULT_AUTH_REDIRECT, hasAuthSession } from "@/core/auth";
 
 export const Route = createFileRoute("/_authed")({
@@ -77,56 +76,61 @@ function AuthedLayout() {
 
 	return (
 		<div
-			className={style({
-				width: "full",
+			className={css({
+				width: "100%",
 				flexGrow: 1,
 				display: "flex",
 				flexDirection: "column",
+				backgroundColor: "md.surface",
 			})}
 		>
 			<header
-				className={style({
-					width: "full",
-					borderBottomWidth: 1,
+				className={css({
+					width: "100%",
+					backgroundColor: "md.surfaceContainerLowest",
+					borderBottomWidth: "1px",
 					borderBottomStyle: "solid",
-					borderColor: "gray-200",
-					paddingX: { default: 16, sm: 24, lg: 32 },
-					paddingY: 12,
+					borderColor: "md.outlineVariant",
+					paddingInline: { base: "16px", sm: "24px", lg: "32px" },
+					paddingBlock: "12px",
 				})}
 			>
 				<div
-					className={style({
-						width: "full",
-						maxWidth: 960,
-						marginX: "auto",
+					className={css({
+						width: "100%",
+						maxWidth: "960px",
+						marginInline: "auto",
 						display: "flex",
 						justifyContent: "space-between",
 						alignItems: "center",
-						gap: 16,
+						gap: "16px",
 					})}
 				>
 					<Link
 						to="/dashboard"
-						className={style({
-							font: "heading-sm",
-							color: "neutral",
+						className={css({
+							fontSize: "17px",
+							fontWeight: 600,
+							letterSpacing: "-0.01em",
+							color: "md.onSurface",
 							textDecoration: "none",
+							_hover: { color: "md.primary" },
 						})}
 					>
 						AI Insight
 					</Link>
 					<div
-						className={style({
+						className={css({
 							display: "flex",
 							alignItems: "center",
-							gap: 12,
+							gap: "12px",
 						})}
 					>
 						{userLabel && (
 							<span
-								className={style({
-									font: "body-sm",
-									color: "neutral-subdued",
+								className={css({
+									fontSize: "13px",
+									color: "md.onSurfaceVariant",
 								})}
 							>
 								{userLabel}
@@ -134,7 +138,8 @@ function AuthedLayout() {
 						)}
 						<Button
 							variant="secondary"
-							onPress={handleSignOut}
+							size="sm"
+							onClick={handleSignOut}
 							isPending={isSigningOut}
 						>
 							Sign Out
@@ -144,22 +149,17 @@ function AuthedLayout() {
 			</header>
 			{signOutError && (
 				<div
-					className={style({
-						width: "full",
-						maxWidth: 960,
-						marginX: "auto",
-						paddingX: { default: 16, sm: 24, lg: 32 },
-						paddingTop: 16,
+					className={css({
+						width: "100%",
+						maxWidth: "960px",
+						marginInline: "auto",
+						paddingInline: { base: "16px", sm: "24px", lg: "32px" },
+						paddingTop: "16px",
 					})}
 				>
-					<InlineAlert
-						variant="negative"
-						autoFocus
-						styles={style({ width: "full" })}
-					>
-						<Heading>Unable to sign out</Heading>
-						<Content>{signOutError}</Content>
-					</InlineAlert>
+					<Alert title="Unable to sign out" autoFocus>
+						{signOutError}
+					</Alert>
 				</div>
 			)}
 			<Outlet />

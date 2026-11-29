@@ -1,4 +1,3 @@
-import { Provider } from "@react-spectrum/s2/Provider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentType, ReactNode } from "react";
@@ -44,11 +43,9 @@ function renderAuthedLayout() {
 	);
 	const AuthedLayout = Route.options.component as ComponentType;
 	render(
-		<Provider>
-			<QueryClientProvider client={queryClient}>
-				<AuthedLayout />
-			</QueryClientProvider>
-		</Provider>,
+		<QueryClientProvider client={queryClient}>
+			<AuthedLayout />
+		</QueryClientProvider>,
 	);
 	return queryClient;
 }

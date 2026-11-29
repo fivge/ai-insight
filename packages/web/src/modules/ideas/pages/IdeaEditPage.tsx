@@ -1,7 +1,7 @@
-import { ProgressCircle } from "@react-spectrum/s2/ProgressCircle";
-import { style } from "@react-spectrum/s2/style" with { type: "macro" };
+import { css } from "@styled-system/css";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { Spinner } from "@/components/ui";
 import { queries } from "@/core/queries";
 import { updateIdea } from "../api";
 import { IdeaError } from "../components/IdeaError";
@@ -48,14 +48,14 @@ export function IdeaEditPage({ ideaId }: IdeaEditPageProps) {
 		return (
 			<IdeaPage title="Edit idea">
 				<div
-					className={style({
-						minHeight: 320,
+					className={css({
+						minHeight: "320px",
 						display: "flex",
 						alignItems: "center",
 						justifyContent: "center",
 					})}
 				>
-					<ProgressCircle aria-label="Loading idea" isIndeterminate />
+					<Spinner label="Loading idea" size="lg" />
 				</div>
 			</IdeaPage>
 		);

@@ -1,44 +1,30 @@
-# Ideas 前端与 S2 阅读说明
+# Ideas 前端与 UI 样式指南
 
-Ideas 页面使用 React Spectrum S2。页面代码负责数据与导航，组件代码负责表单和内容展示。
+前端采用 **Panda CSS v2 + `@base-ui/react` + Material Design 3 语义色表**（烟灰玫瑰主色 `#B84A6E`），零运行时 CSS，支持 Light / Dark 自动切换。
 
 ## 从哪些文件开始看
 
 | 修改目标 | 文件 |
 | --- | --- |
+| MD3 语义色表生成（唯一色板源） | [md3-theme.ts](../packages/web/src/styles/md3-theme.ts) |
+| Panda 全局 Token、圆角与 Elevation 阴影 | [panda.config.ts](../packages/web/panda.config.ts) |
+| 共享基础 UI 原语（Button / Field / AlertDialog 等） | [components/ui/index.ts](../packages/web/src/components/ui/index.ts) |
+| 全套组件效果与配色质感演示页 | [ui-demo.tsx](../packages/web/src/routes/ui-demo.tsx)（访问 `/ui-demo`） |
 | 列表、标签筛选和分页 | [IdeaListPage.tsx](../packages/web/src/modules/ideas/pages/IdeaListPage.tsx) |
 | 创建、编辑想法 | [IdeaCreatePage.tsx](../packages/web/src/modules/ideas/pages/IdeaCreatePage.tsx)、[IdeaEditPage.tsx](../packages/web/src/modules/ideas/pages/IdeaEditPage.tsx) |
 | 讨论线索、添加回复、删除后的跳转 | [IdeaPreviewPage.tsx](../packages/web/src/modules/ideas/pages/IdeaPreviewPage.tsx) |
 | 正文、标签输入与提交校验 | [IdeaForm.tsx](../packages/web/src/modules/ideas/components/IdeaForm.tsx) |
-| 单条想法的外观、删除确认框 | [IdeaEntry.tsx](../packages/web/src/modules/ideas/components/IdeaEntry.tsx) |
+| 单条想法卡片与删除确认弹窗 | [IdeaEntry.tsx](../packages/web/src/modules/ideas/components/IdeaEntry.tsx) |
 | 页面宽度、间距和标题布局 | [IdeaPage.tsx](../packages/web/src/modules/ideas/components/IdeaPage.tsx) |
 | HTTP 请求 | [api.ts](../packages/web/src/modules/ideas/api.ts) |
 | 查询缓存键 | [queries/index.ts](../packages/web/src/core/queries/index.ts) |
 
-## 如何读 S2 样式
+## 样式与组件约定
 
-普通 HTML 元素用 `className={style({...})}`。属性大多与 CSS 对应：`display: "flex"`、`gap: 24`、`padding: 16`。
-
-```tsx
-<div className={style({
-  display: "flex",
-  flexDirection: { default: "column", sm: "row" },
-  gap: 16,
-})} />
-```
-
-这表示默认纵向布局，达到 `sm` 断点后横向布局，元素间距为 16。常用特殊值：`width: "full"` 表示占满宽度，`font: "body-lg"` 是正文排版，`backgroundColor: "layer-1"` 是随配色模式变化的背景 token。
-
-S2 组件用 `styles`（复数）调整宽度、间距等布局，内部视觉由 S2 提供：
-
-```tsx
-<TextArea label="Idea" styles={style({ width: "full" })} />
-<Button variant="accent" isPending={isSaving}>Save</Button>
-```
-
-组件上的 `label`、`description`、`errorMessage` 分别提供标签、说明、错误信息；`isInvalid` 表示校验失败；`isDisabled` 阻止操作；`isPending` 显示按钮加载状态。按钮使用 `onPress`，文本框使用 `onChange(value)`。
-
-`Heading`、`Content` 等是特定组件的插槽，例如 `InlineAlert` 内部的标题与正文。页面自己的标题使用 `h1`、`h2`，配合 `style({ font: ... })`。
+1. **MD3 Tokens 集中管理**：[md3-theme.ts](../packages/web/src/styles/md3-theme.ts) 在构建期通过 Google 官方 `@material/material-color-utilities` 生成全套 Light / Dark 语义色，由 [panda.config.ts](../packages/web/panda.config.ts) 注册为 `md.*` 语义 Token。组件中只写语义名（如 `md.primary`、`md.surfaceContainerLowest`、`elevation1`），不写散落硬编码色值。
+2. **克制使用 Panda CSS**：只使用 `css()` 与 `cva()`（标准 CSS 属性名 + TypeScript 自动补全），不引入 JSX style props、`styled()` factory 或 `slotRecipes` 等复杂抽象。
+3. **行为与无障碍交由 Base UI**：表单字段绑定使用 `@base-ui/react/field`，删除二次确认弹窗使用 `@base-ui/react/alert-dialog`；后续新增 Dialog、Combobox、Menu、Popover、Tabs、Toast 等复杂交互组件时直接从 `@base-ui/react` 按需引入。
+4. **MD3 Shape Scale 与层级**：严格遵循 Google Material Design 3 Shape Scale（`none 0px` / `xs 4px` 输入框 / `sm 8px` 标签 Chip / `md 12px` 卡片与提示条 / `lg 16px` 独立容器 / `xl 28px` 弹窗 / `full` 按钮）与 MD3 Elevation 1~3 阴影阶梯。
 
 ## 数据与交互
 
@@ -51,8 +37,12 @@ S2 组件用 `styles`（复数）调整宽度、间距等布局，内部视觉�
 
 ## 验证
 
-在仓库根目录运行 `bun lint`；在 `packages/web` 运行 `bun run test --run` 和 `bun run build`；在 `packages/server` 运行 `bun run test --run`。
+在仓库根目录运行：
+- `bun lint`（构建服务端类型 + 生成 Panda `styled-system` + TypeScript 7 类型检查 + Biome 检查）
+- `bun run test`（服务端真实 D1 集成测试 + 前端 Vitest/JSDOM 单测）
+- `bun run build:web`（前端 Vite 8 生产构建与 SPA 预渲染）
 
-前端测试使用真实 S2 组件验证表单和删除确认交互，HTTP 响应使用测试数据。JSDOM 不实现真实布局，因此手机排版、滚动分页和视觉效果仍需在浏览器中检查。
+## 后续待办（MD3 动效与形状变化）
 
-官方参考：[S2 样式](https://react-spectrum.adobe.com/styling)、[Style Macro](https://react-spectrum.adobe.com/style-macro)。
+- [ ] **MD3 Motion（动效体系）**：调研并沉淀 MD3 标准缓动曲线 / 弹簧物理（Emphasized / Standard / Expressive spring tokens）到 `panda.config.ts`，思考如何在按钮点击、弹窗入离场、列表展开以及 React 19.3 `<ViewTransition>` 页面切换中克制而自然地运用，同时兼容 `prefers-reduced-motion`。
+- [ ] **MD3 Shape Morphing（形状变化）**：参考 Material Design 3（含 M3 Expressive）的交互形变理念（如按钮按压/选中态从 `full` 平滑形变为 `md` / `sm`、卡片选中/展开态圆角变化、Chip 切换态形变等），评估在 Panda CSS Token 与 `@base-ui/react` 状态属性（`data-pressed` / `data-checked` / `data-open`）下的统一封装方式与使用边界，避免过度炫技影响效率。

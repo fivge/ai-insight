@@ -1,4 +1,3 @@
-import { Provider } from "@react-spectrum/s2/Provider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentType } from "react";
@@ -42,11 +41,9 @@ function renderAbout() {
 	);
 	const About = Route.options.component as ComponentType;
 	render(
-		<Provider>
-			<QueryClientProvider client={queryClient}>
-				<About />
-			</QueryClientProvider>
-		</Provider>,
+		<QueryClientProvider client={queryClient}>
+			<About />
+		</QueryClientProvider>,
 	);
 	return queryClient;
 }

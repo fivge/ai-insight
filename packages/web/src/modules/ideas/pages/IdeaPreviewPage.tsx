@@ -1,10 +1,8 @@
-import { Button } from "@react-spectrum/s2/Button";
-import { Content, Heading, InlineAlert } from "@react-spectrum/s2/InlineAlert";
-import { ProgressCircle } from "@react-spectrum/s2/ProgressCircle";
-import { style } from "@react-spectrum/s2/style" with { type: "macro" };
+import { css } from "@styled-system/css";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { Alert, Button, Spinner } from "@/components/ui";
 import { queries } from "@/core/queries";
 import { createIdeaThread, deleteIdea, type IdeaInput } from "../api";
 import { IdeaEntry } from "../components/IdeaEntry";
@@ -69,14 +67,14 @@ export function IdeaPreviewPage({ ideaId }: { ideaId: string }) {
 		return (
 			<IdeaPage title="Idea thread">
 				<div
-					className={style({
-						minHeight: 320,
+					className={css({
+						minHeight: "320px",
 						display: "flex",
 						alignItems: "center",
 						justifyContent: "center",
 					})}
 				>
-					<ProgressCircle aria-label="Loading thread" isIndeterminate />
+					<Spinner label="Loading thread" size="lg" />
 				</div>
 			</IdeaPage>
 		);
@@ -105,17 +103,16 @@ export function IdeaPreviewPage({ ideaId }: { ideaId: string }) {
 			actions={
 				<Button
 					variant="secondary"
-					onPress={() => void navigate({ to: "/dashboard" })}
+					onClick={() => void navigate({ to: "/dashboard" })}
 				>
 					All ideas
 				</Button>
 			}
 		>
 			{deleteMutation.isError && (
-				<InlineAlert variant="negative" autoFocus>
-					<Heading>Unable to delete idea</Heading>
-					<Content>{deleteMutation.error.message}</Content>
-				</InlineAlert>
+				<Alert title="Unable to delete idea" autoFocus>
+					{deleteMutation.error.message}
+				</Alert>
 			)}
 			<IdeaEntry
 				idea={root}
@@ -124,7 +121,11 @@ export function IdeaPreviewPage({ ideaId }: { ideaId: string }) {
 			/>
 			<section
 				aria-label="Replies"
-				className={style({ display: "flex", flexDirection: "column", gap: 16 })}
+				className={css({
+					display: "flex",
+					flexDirection: "column",
+					gap: "16px",
+				})}
 			>
 				{replies.map((idea) => (
 					<IdeaEntry
@@ -136,9 +137,9 @@ export function IdeaPreviewPage({ ideaId }: { ideaId: string }) {
 				))}
 				{replies.length === 0 && (
 					<p
-						className={style({
-							font: "body",
-							color: "neutral-subdued",
+						className={css({
+							fontSize: "14px",
+							color: "md.onSurfaceVariant",
 							margin: 0,
 						})}
 					>
@@ -159,9 +160,9 @@ export function IdeaPreviewPage({ ideaId }: { ideaId: string }) {
 			) : (
 				<div>
 					<Button
-						variant="accent"
-						isDisabled={deleteMutation.isPending}
-						onPress={() => {
+						variant="primary"
+						disabled={deleteMutation.isPending}
+						onClick={() => {
 							replyMutation.reset();
 							setIsReplying(true);
 						}}

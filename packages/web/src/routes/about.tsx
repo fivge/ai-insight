@@ -1,6 +1,4 @@
-import { Button } from "@react-spectrum/s2/Button";
-import { Content, Heading, InlineAlert } from "@react-spectrum/s2/InlineAlert";
-import { style } from "@react-spectrum/s2/style" with { type: "macro" };
+import { css } from "@styled-system/css";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	createFileRoute,
@@ -8,6 +6,7 @@ import {
 	useRouter,
 } from "@tanstack/react-router";
 import { useState } from "react";
+import { Alert, Button } from "@/components/ui";
 import { ApiError, httpClient } from "@/core/api";
 import { authClient, DEFAULT_AUTH_REDIRECT } from "@/core/auth";
 import { queries } from "@/core/queries";
@@ -82,76 +81,49 @@ function About() {
 	console.log("******** useQuery", isPending, queryError, data);
 
 	return (
-		<div className={style({ flexGrow: 1, backgroundColor: "red-100" })}>
+		<div
+			className={css({
+				flexGrow: 1,
+				backgroundColor: "md.surface",
+				padding: "24px",
+				display: "flex",
+				flexDirection: "column",
+				gap: "16px",
+			})}
+		>
 			<div
-				className={style({
-					padding: 24,
+				className={css({
 					display: "flex",
-					flexDirection: "column",
-					gap: 16,
+					justifyContent: "space-between",
+					alignItems: "center",
+					gap: "24px",
 				})}
 			>
-				<div
-					className={style({
-						display: "flex",
-						justifyContent: "space-between",
-						alignItems: "center",
-						gap: 24,
-					})}
-				>
-					<div className={style({ display: "flex", gap: 24 })}>
-						<Button
-							onPress={() => onClick1("71212e07-9a6a-4e54-8ed2-1e83fc4d94a1")}
-						>
-							Test 1
-						</Button>
-						<Button onPress={() => onClick1("foo")}>Test 2</Button>
-					</div>
-					{session && (
-						<Button
-							variant="secondary"
-							onPress={handleSignOut}
-							isPending={isSigningOut}
-						>
-							Sign Out
-						</Button>
-					)}
-				</div>
-				{signOutError && (
-					<InlineAlert
-						variant="negative"
-						autoFocus
-						styles={style({ width: "full" })}
+				<div className={css({ display: "flex", gap: "12px" })}>
+					<Button
+						onClick={() => onClick1("71212e07-9a6a-4e54-8ed2-1e83fc4d94a1")}
 					>
-						<Heading>Unable to sign out</Heading>
-						<Content>{signOutError}</Content>
-					</InlineAlert>
+						Test 1
+					</Button>
+					<Button variant="secondary" onClick={() => onClick1("foo")}>
+						Test 2
+					</Button>
+				</div>
+				{session && (
+					<Button
+						variant="secondary"
+						onClick={handleSignOut}
+						isPending={isSigningOut}
+					>
+						Sign Out
+					</Button>
 				)}
 			</div>
-			<div
-				className={style({
-					height: 600,
-					borderWidth: 1,
-					borderColor: "gray-400",
-					borderStyle: "solid",
-				})}
-			></div>
-			<div
-				className={style({
-					height: 600,
-					borderWidth: 1,
-					borderColor: "gray-400",
-					borderStyle: "solid",
-				})}
-			></div>
-			<div
-				className={style({
-					height: 600,
-					borderWidth: 1,
-					borderColor: "gray-400",
-					borderStyle: "solid",
-				})}
-			></div>
+			{signOutError && (
+				<Alert title="Unable to sign out" autoFocus>
+					{signOutError}
+				</Alert>
+			)}
 		</div>
 	);
 }

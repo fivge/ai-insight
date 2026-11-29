@@ -6,18 +6,18 @@
 		"#/*": "./src/*"
 	},
 	"scripts": {
+		"prepare": "panda codegen",
 		"dev": "vite dev",
-		"build": "vite build",
+		"build": "panda codegen && vite build",
 		"preview": "vite preview",
-		"tslint": "tsc --noEmit",
+		"tslint": "panda codegen && tsc --noEmit",
 		"test": "vitest",
 		"deploy": "bun run build && wrangler deploy"
 	},
 	"dependencies": {
+		"@base-ui/react": "^1.9.0",
 		"@cloudflare/vite-plugin": "^1.70.2",
 		"@lukemorales/query-key-factory": "^1.3.4",
-		"@react-aria/optimize-locales-plugin": "^1.2.1",
-		"@react-spectrum/s2": "^1.4.0",
 		"@tanstack/react-devtools": "^0.10.15",
 		"@tanstack/react-query": "^5.108.4",
 		"@tanstack/react-query-devtools": "^5.108.4",
@@ -33,6 +33,10 @@
 	},
 	"devDependencies": {
 		"@ai-insight/server": "workspace:*",
+		"@material/material-color-utilities": "^0.4.0",
+		"@pandacss/dev": "^2.6.0",
+		"@pandacss/preset-base": "^2.6.0",
+		"@pandacss/vite": "^2.6.0",
 		"@tanstack/devtools-vite": "^0.8.7",
 		"@testing-library/dom": "^10.4.2",
 		"@testing-library/react": "^16.3.3",
@@ -40,7 +44,6 @@
 		"@types/react-dom": "^19.3.0",
 		"@vitejs/plugin-react": "^6.3.0",
 		"jsdom": "^31.0.1",
-		"unplugin-parcel-macros": "^0.2.0",
 		"vite": "^8.4.0"
 	},
 	"pnpm": {

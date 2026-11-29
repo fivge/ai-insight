@@ -6,6 +6,7 @@
 		"target": "ES2022",
 		"paths": {
 			"@/*": ["./src/*"],
+			"@styled-system/*": ["./styled-system/*"],
 			"@ai-insight/server": ["../server/src/index.ts"],
 			"@ai-insight/server/*": ["../server/src/*"]
 		},

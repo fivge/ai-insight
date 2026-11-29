@@ -19,6 +19,7 @@ dist-ssr/
 node_modules/
 .wrangler
 .tanstack
+styled-system/
 
 # env
 .env

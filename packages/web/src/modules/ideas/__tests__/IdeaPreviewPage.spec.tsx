@@ -1,4 +1,3 @@
-import { Provider } from "@react-spectrum/s2/Provider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
 	fireEvent,
@@ -49,11 +48,9 @@ async function renderThread(ideaId = "root") {
 		defaultOptions: { queries: { retry: false } },
 	});
 	render(
-		<Provider>
-			<QueryClientProvider client={queryClient}>
-				<IdeaPreviewPage ideaId={ideaId} />
-			</QueryClientProvider>
-		</Provider>,
+		<QueryClientProvider client={queryClient}>
+			<IdeaPreviewPage ideaId={ideaId} />
+		</QueryClientProvider>,
 	);
 	await screen.findByText("Root thought");
 }

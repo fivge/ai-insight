@@ -1,10 +1,5 @@
-import { Button, ButtonGroup } from "@react-spectrum/s2/ButtonGroup";
-import {
-	Content,
-	Heading,
-	IllustratedMessage,
-} from "@react-spectrum/s2/IllustratedMessage";
-import ErrorIllustration from "@react-spectrum/s2/illustrations/linear/Error";
+import { AlertTriangle } from "lucide-react";
+import { Button, EmptyState } from "@/components/ui";
 
 type IdeaErrorProps = {
 	title: string;
@@ -20,15 +15,16 @@ export function IdeaError({
 	onAction,
 }: IdeaErrorProps) {
 	return (
-		<IllustratedMessage>
-			<ErrorIllustration />
-			<Heading>{title}</Heading>
-			<Content>{message}</Content>
-			<ButtonGroup>
-				<Button variant="secondary" onPress={onAction}>
+		<EmptyState
+			icon={<AlertTriangle size={22} />}
+			tone="error"
+			title={title}
+			description={message}
+			actions={
+				<Button variant="secondary" onClick={onAction}>
 					{actionLabel}
 				</Button>
-			</ButtonGroup>
-		</IllustratedMessage>
+			}
+		/>
 	);
 }

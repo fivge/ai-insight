@@ -11,7 +11,7 @@
 | 测试类型 | 运行环境 (Vitest Env) | 适用场景 | 数据库与绑定 (Bindings) |
 | :--- | :--- | :--- | :--- |
 | **单元测试 (Unit Tests)** | 默认 Node/Bun 环境 | 工具函数、纯逻辑 Service、Schema 校验规则等。 | 无需任何 Cloudflare 绑定，无 `c.env` 依赖。 |
-| **API/集成测试 (Integration Tests)** | `@cloudflare/vitest-pool-workers` | Hono 路由、中间件、Better Auth 登录鉴权流程、Drizzle SQL 查询。 | 真实加载本地迁移的 D1 数据库、KV 等绑定。 |
+| **API/集成测试 (Integration Tests)** | `@cloudflare/vitest-plugin` | Hono 路由、中间件、Better Auth 登录鉴权流程、Drizzle SQL 查询。 | 真实加载本地迁移的 D1 数据库、KV 等绑定。 |
 
 ---
 
@@ -24,7 +24,7 @@
 - **集成测试**：统一放置于项目根目录下的 `test/routes/` 目录中，文件命名为 `{router}.spec.ts`。
   - 示例：`test/routes/auth.spec.ts`、`test/routes/ideas.spec.ts`
 - **测试环境配置**：
-  - [test/tsconfig.json](../test/tsconfig.json)：声明并加载 `@cloudflare/vitest-pool-workers/types` 以引入 `cloudflare:test` 和 `cloudflare:workers` 类型。
+  - [test/tsconfig.json](../test/tsconfig.json)：声明并加载 `@cloudflare/vitest-plugin/types` 以引入 `cloudflare:test` 和 `cloudflare:workers` 类型。
   - [test/apply-migrations.ts](../test/apply-migrations.ts)：测试专用的 D1 迁移执行器。每次测试启动前均会自动从零应用迁移以确保干净的内存数据库。
 
 ---
@@ -39,7 +39,7 @@
 3. **共享的 beforeAll 钩子**：已鉴权的测试组中，统一在 `beforeAll` 钩子中一次性调用注册辅助函数注册测试用户，并保持 `authHeaders` 在父作用域变量中，供该测试组内的子 `it` 用例顺序共享（减少频繁发起 HTTP 注册请求以提升运行效率）。
 
 ### 3.2 真实测试原则 (No Mocking of Database)
-- 由于使用了 `@cloudflare/vitest-pool-workers` 提供的真实 V8 隔离环境（`workerd`），**禁止对数据库（`env.DB`）或 Drizzle 查询进行 Mock**。
+- 由于使用了 `@cloudflare/vitest-plugin` 提供的真实 V8 隔离环境（`workerd`），**禁止对数据库（`env.DB`）或 Drizzle 查询进行 Mock**。
 - 测试代码应直接执行真实的数据库写入、修改与断言，以确保 SQL 语法与 Drizzle 对象的真实契合。
 
 ### 3.3 越权隔离验证 (Cross-User Isolation)

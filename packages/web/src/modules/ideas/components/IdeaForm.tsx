@@ -1,11 +1,13 @@
-import { Button } from "@react-spectrum/s2/Button";
-import { Form } from "@react-spectrum/s2/Form";
-import { Content, Heading, InlineAlert } from "@react-spectrum/s2/InlineAlert";
-import { style } from "@react-spectrum/s2/style" with { type: "macro" };
-import { Tag, TagGroup } from "@react-spectrum/s2/TagGroup";
-import { TextArea } from "@react-spectrum/s2/TextArea";
-import { TextField } from "@react-spectrum/s2/TextField";
+import { css } from "@styled-system/css";
 import { type FormEvent, useState } from "react";
+import {
+	Alert,
+	Button,
+	Tag,
+	TagList,
+	TextArea,
+	TextField,
+} from "@/components/ui";
 import type { IdeaInput } from "../api";
 import {
 	getIdeaTagsValidationError,
@@ -67,20 +69,27 @@ export function IdeaForm({
 	};
 
 	return (
-		<Form
+		<form
+			noValidate
 			onSubmit={handleSubmit}
-			validationBehavior="aria"
-			styles={style({ width: "full" })}
+			className={css({
+				width: "100%",
+				display: "flex",
+				flexDirection: "column",
+				gap: "20px",
+				padding: { base: "20px", sm: "28px" },
+				borderRadius: "md",
+				backgroundColor: "md.surfaceContainerLowest",
+				borderWidth: "1px",
+				borderStyle: "solid",
+				borderColor: "md.outlineVariant",
+				boxShadow: "elevation1",
+			})}
 		>
 			{submitError && (
-				<InlineAlert
-					variant="negative"
-					autoFocus
-					styles={style({ width: "full" })}
-				>
-					<Heading>Unable to save idea</Heading>
-					<Content>{submitError}</Content>
-				</InlineAlert>
+				<Alert title="Unable to save idea" autoFocus>
+					{submitError}
+				</Alert>
 			)}
 			<TextArea
 				name="content"
@@ -88,81 +97,89 @@ export function IdeaForm({
 				description={`${content.length.toLocaleString()} / ${MAX_IDEA_LENGTH.toLocaleString()} characters`}
 				placeholder="Write down your idea…"
 				value={content}
-				onChange={(value) => {
+				onValueChange={(value) => {
 					setContent(value);
 					if (validationError) {
 						setValidationError(getIdeaValidationError(value));
 					}
 				}}
-				isRequired
-				isDisabled={isPending}
+				required
+				disabled={isPending}
 				isInvalid={Boolean(validationError)}
 				errorMessage={validationError ?? undefined}
 				maxLength={MAX_IDEA_LENGTH}
-				styles={style({ width: "full" })}
 			/>
-			<div className={style({ display: "flex", alignItems: "end", gap: 8 })}>
-				<TextField
-					label="Add a tag"
-					description="Optional. Up to 10 tags, 50 characters each. Press Enter to add."
-					value={tagInput}
-					onChange={(value) => {
-						setTagInput(value);
-						setTagsError(null);
-					}}
-					onKeyDown={(event) => {
-						if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-							event.preventDefault();
-							addTag();
-						}
-					}}
-					isDisabled={isPending}
-					isInvalid={Boolean(tagsError)}
-					errorMessage={tagsError ?? undefined}
-					styles={style({ flexGrow: 1, minWidth: 0 })}
-				/>
-				<Button
-					type="button"
-					variant="secondary"
-					isDisabled={isPending || !tagInput.trim()}
-					onPress={addTag}
-				>
-					Add tag
-				</Button>
+			<div
+				className={css({
+					display: "flex",
+					alignItems: "flex-start",
+					gap: "8px",
+				})}
+			>
+				<div className={css({ flexGrow: 1, minWidth: 0 })}>
+					<TextField
+						label="Add a tag"
+						description="Optional. Up to 10 tags, 50 characters each. Press Enter to add."
+						value={tagInput}
+						onValueChange={(value) => {
+							setTagInput(value);
+							setTagsError(null);
+						}}
+						onKeyDown={(event) => {
+							if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+								event.preventDefault();
+								addTag();
+							}
+						}}
+						disabled={isPending}
+						isInvalid={Boolean(tagsError)}
+						errorMessage={tagsError ?? undefined}
+					/>
+				</div>
+				<div className={css({ paddingTop: "24px" })}>
+					<Button
+						type="button"
+						variant="tonal"
+						disabled={isPending || !tagInput.trim()}
+						onClick={addTag}
+					>
+						Add tag
+					</Button>
+				</div>
 			</div>
 			{tags.length > 0 && (
-				<TagGroup
-					label="Tags"
-					onRemove={
-						isPending
-							? undefined
-							: (keys) => {
-									setTags(tags.filter((tag) => !keys.has(tag)));
-									setTagsError(null);
-								}
-					}
-				>
+				<TagList label="Tags">
 					{tags.map((tag) => (
-						<Tag key={tag} id={tag}>
+						<Tag
+							key={tag}
+							onRemove={
+								isPending
+									? undefined
+									: () => {
+											setTags(tags.filter((item) => item !== tag));
+											setTagsError(null);
+										}
+							}
+						>
 							{tag}
 						</Tag>
 					))}
-				</TagGroup>
+				</TagList>
 			)}
 			<div
-				className={style({
+				className={css({
 					display: "flex",
-					justifyContent: "end",
-					gap: 8,
+					justifyContent: "flex-end",
+					gap: "8px",
 				})}
 			>
-				<Button variant="secondary" onPress={onCancel} isDisabled={isPending}>
+				<Button variant="secondary" onClick={onCancel} disabled={isPending}>
 					Cancel
 				</Button>
-				<Button type="submit" variant="accent" isPending={isPending}>
+				<Button type="submit" variant="primary" isPending={isPending}>
 					{submitLabel}
 				</Button>
 			</div>
-		</Form>
+		</form>
 	);
 }

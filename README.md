@@ -3,7 +3,7 @@
 Bun Workspace monorepo 架构，当前包含以下子包：
 
 - **[@ai-insight/server](packages/server)** — Hono + Cloudflare Workers + Drizzle ORM (D1) + Better Auth 后端服务
-- **[@ai-insight/web](packages/web)** — React 19 + TanStack Router / Start / Query + React Spectrum S2 前端应用
+- **[@ai-insight/web](packages/web)** — React 19 + TanStack Router / Start / Query + Panda CSS + Base UI (Material Design 3) 前端应用
 
 ## 项目结构
 

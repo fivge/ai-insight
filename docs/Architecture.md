@@ -595,7 +595,7 @@ bun run cf-typegen   # 生成 worker-configuration.d.ts
 ## 11. 测试
 
 ### 11.1 测试环境与工具
-项目使用 **Vitest** 结合 **`@cloudflare/vitest-pool-workers`** 进行单元与集成测试。所有的集成测试均运行在模拟的 `workerd` (Cloudflare Worker 隔离环境) 下，可以调用真实的 D1 内存数据库而无需过度 Mock。
+项目使用 **Vitest** 结合 **`@cloudflare/vitest-plugin`** 进行单元与集成测试。所有的集成测试均运行在模拟的 `workerd` (Cloudflare Worker 隔离环境) 下，可以调用真实的 D1 内存数据库而无需过度 Mock。
 
 ### 11.2 测试规范指南 (CRITICAL)
 关于具体的测试用例编写模式（如 `describe/it` 结构、鉴权与非鉴权组的隔离、`beforeAll` 钩子复用 token 等）、目录规范及 AI 协助指南，请**务必仔细阅读并遵循 [docs/Testing.md](Testing.md)**。

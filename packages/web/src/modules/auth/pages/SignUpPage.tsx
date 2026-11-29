@@ -1,10 +1,7 @@
-import { Button } from "@react-spectrum/s2/Button";
-import { Form } from "@react-spectrum/s2/Form";
-import { Content, Heading, InlineAlert } from "@react-spectrum/s2/InlineAlert";
-import { style } from "@react-spectrum/s2/style" with { type: "macro" };
-import { TextField } from "@react-spectrum/s2/TextField";
+import { css } from "@styled-system/css";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { Alert, Button, TextField } from "@/components/ui";
 import { authClient } from "@/core/auth";
 
 interface SignUpPageProps {
@@ -21,6 +18,10 @@ export default function SignUpPage({ redirect }: SignUpPageProps) {
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [password, setPassword] = useState("");
+	const [confirmPassword, setConfirmPassword] = useState("");
+
+	const passwordMismatch =
+		confirmPassword.length > 0 && confirmPassword !== password;
 
 	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -33,9 +34,9 @@ export default function SignUpPage({ redirect }: SignUpPageProps) {
 		const email = String(formData.get("email") ?? "").trim();
 		const username = String(formData.get("username") ?? "").trim();
 		const submittedPassword = String(formData.get("password") ?? "");
-		const confirmPassword = String(formData.get("confirmPassword") ?? "");
+		const submittedConfirm = String(formData.get("confirmPassword") ?? "");
 
-		if (submittedPassword !== confirmPassword) {
+		if (submittedPassword !== submittedConfirm) {
 			setError("Passwords do not match.");
 			return;
 		}
@@ -72,52 +73,57 @@ export default function SignUpPage({ redirect }: SignUpPageProps) {
 
 	return (
 		<div
-			className={style({
+			className={css({
 				display: "flex",
 				flexDirection: "column",
 				justifyContent: "center",
 				alignItems: "center",
-				height: "full",
-				width: "full",
-				backgroundColor: "base",
-				padding: 24,
+				flexGrow: 1,
+				width: "100%",
+				backgroundColor: "md.surface",
+				padding: "24px",
 			})}
 		>
 			<div
-				className={style({
+				className={css({
 					display: "flex",
 					flexDirection: "column",
-					width: 380,
-					maxWidth: "full",
-					padding: 32,
-					backgroundColor: "elevated",
+					width: "400px",
+					maxWidth: "100%",
+					padding: { base: "24px", sm: "32px" },
+					backgroundColor: "md.surfaceContainerLowest",
 					borderRadius: "lg",
-					boxShadow: "elevated",
+					borderWidth: "1px",
+					borderStyle: "solid",
+					borderColor: "md.outlineVariant",
+					boxShadow: "elevation2",
 				})}
 			>
 				<div
-					className={style({
+					className={css({
 						display: "flex",
 						flexDirection: "column",
 						alignItems: "center",
-						marginBottom: 28,
+						marginBottom: "24px",
 					})}
 				>
 					<h1
-						className={style({
-							font: "heading-xl",
-							fontWeight: "bold",
+						className={css({
+							fontSize: "24px",
+							fontWeight: 700,
+							letterSpacing: "-0.02em",
 							margin: 0,
-							marginBottom: 8,
-							color: "neutral",
+							marginBottom: "8px",
+							color: "md.onSurface",
 						})}
 					>
 						AI Insight
 					</h1>
 					<p
-						className={style({
-							font: "body-sm",
-							color: "neutral-subdued",
+						className={css({
+							fontSize: "13px",
+							lineHeight: "1.5",
+							color: "md.onSurfaceVariant",
 							textAlign: "center",
 							margin: 0,
 						})}
@@ -126,94 +132,100 @@ export default function SignUpPage({ redirect }: SignUpPageProps) {
 					</p>
 				</div>
 
-				<Form onSubmit={handleSubmit}>
+				<form
+					onSubmit={handleSubmit}
+					className={css({
+						display: "flex",
+						flexDirection: "column",
+						gap: "16px",
+					})}
+				>
 					{error && (
-						<InlineAlert
-							variant="negative"
-							autoFocus
-							styles={style({ width: "full" })}
-						>
-							<Heading>Unable to create account</Heading>
-							<Content>{error}</Content>
-						</InlineAlert>
+						<Alert title="Unable to create account" autoFocus>
+							{error}
+						</Alert>
 					)}
 					<TextField
 						name="email"
 						label="Email"
 						type="email"
-						isRequired
-						size="L"
+						required
+						size="lg"
+						autoComplete="email"
 						placeholder="Enter your email"
-						styles={style({ width: "full" })}
 					/>
 					<TextField
 						name="username"
 						label="Username"
-						isRequired
+						required
 						minLength={3}
 						maxLength={30}
 						pattern="[A-Za-z0-9_.]+"
+						autoComplete="username"
 						description="Use 3-30 letters, numbers, underscores, or periods."
-						size="L"
+						size="lg"
 						placeholder="Choose a username"
-						styles={style({ width: "full" })}
 					/>
 					<TextField
 						name="password"
 						label="Password"
 						type="password"
-						isRequired
+						required
 						minLength={8}
+						autoComplete="new-password"
 						value={password}
-						onChange={setPassword}
+						onValueChange={setPassword}
 						description="Use at least 8 characters."
-						size="L"
+						size="lg"
 						placeholder="Create a password"
-						styles={style({ width: "full" })}
 					/>
 					<TextField
 						name="confirmPassword"
 						label="Confirm Password"
 						type="password"
-						isRequired
+						required
 						minLength={8}
-						validate={(value) =>
-							value === password ? null : "Passwords do not match."
+						autoComplete="new-password"
+						value={confirmPassword}
+						onValueChange={setConfirmPassword}
+						isInvalid={passwordMismatch}
+						errorMessage={
+							passwordMismatch ? "Passwords do not match." : undefined
 						}
-						size="L"
+						size="lg"
 						placeholder="Re-enter your password"
-						styles={style({ width: "full" })}
 					/>
 
 					<Button
 						type="submit"
-						variant="accent"
-						size="L"
+						variant="primary"
+						size="lg"
+						fullWidth
 						isPending={isLoading}
-						styles={style({ width: "full" })}
 					>
 						Sign Up
 					</Button>
-				</Form>
+				</form>
 
 				<div
-					className={style({
+					className={css({
 						display: "flex",
 						justifyContent: "center",
-						marginTop: 24,
-						font: "body-sm",
-						color: "neutral-subdued",
+						marginTop: "20px",
+						fontSize: "13px",
+						color: "md.onSurfaceVariant",
 					})}
 				>
 					<span>Already have an account?</span>
 					<Link
 						to="/login"
 						search={{ redirect }}
-						className={style({
-							color: "accent",
+						className={css({
+							color: "md.primary",
 							textDecoration: "none",
-							marginStart: 4,
-							fontWeight: "bold",
+							marginLeft: "4px",
+							fontWeight: 600,
+							_hover: { textDecoration: "underline" },
 						})}
 					>
 						Sign In

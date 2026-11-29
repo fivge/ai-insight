@@ -1,4 +1,4 @@
-import { style } from "@react-spectrum/s2/style" with { type: "macro" };
+import { css } from "@styled-system/css";
 import type { ReactNode } from "react";
 
 type IdeaPageProps = {
@@ -16,46 +16,56 @@ export function IdeaPage({
 }: IdeaPageProps) {
 	return (
 		<main
-			className={style({
-				width: "full",
+			className={css({
+				width: "100%",
 				flexGrow: 1,
-				padding: { default: 16, sm: 24, lg: 32 },
+				padding: { base: "16px", sm: "24px", lg: "32px" },
 			})}
 		>
 			<div
-				className={style({
-					width: "full",
-					maxWidth: 960,
-					marginX: "auto",
+				className={css({
+					width: "100%",
+					maxWidth: "960px",
+					marginInline: "auto",
 					display: "flex",
 					flexDirection: "column",
-					gap: 24,
+					gap: "24px",
 				})}
 			>
 				<header
-					className={style({
+					className={css({
 						display: "flex",
-						flexDirection: { default: "column", sm: "row" },
+						flexDirection: { base: "column", sm: "row" },
 						justifyContent: "space-between",
-						alignItems: { default: "start", sm: "center" },
-						gap: 16,
+						alignItems: { base: "flex-start", sm: "center" },
+						gap: "16px",
 					})}
 				>
 					<div
-						className={style({
+						className={css({
 							display: "flex",
 							flexDirection: "column",
-							gap: 4,
+							gap: "4px",
 						})}
 					>
-						<h1 className={style({ font: "heading-xl", margin: 0 })}>
+						<h1
+							className={css({
+								fontSize: "26px",
+								fontWeight: 700,
+								letterSpacing: "-0.02em",
+								lineHeight: "1.25",
+								color: "md.onSurface",
+								margin: 0,
+							})}
+						>
 							{title}
 						</h1>
 						{description && (
 							<p
-								className={style({
-									font: "body",
-									color: "neutral-subdued",
+								className={css({
+									fontSize: "14px",
+									lineHeight: "1.5",
+									color: "md.onSurfaceVariant",
 									margin: 0,
 								})}
 							>

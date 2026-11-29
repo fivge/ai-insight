@@ -1,8 +1,6 @@
-import { AlertDialog, DialogTrigger } from "@react-spectrum/s2/AlertDialog";
-import { Button } from "@react-spectrum/s2/Button";
-import { style } from "@react-spectrum/s2/style" with { type: "macro" };
-import { Tag, TagGroup } from "@react-spectrum/s2/TagGroup";
+import { css } from "@styled-system/css";
 import { useNavigate } from "@tanstack/react-router";
+import { Button, ConfirmDialog, Tag, TagList } from "@/components/ui";
 import type { Idea } from "../api";
 import { formatIdeaDate } from "../utils";
 
@@ -15,37 +13,48 @@ type IdeaEntryProps = {
 export function IdeaEntry({ idea, isDeleting, onDelete }: IdeaEntryProps) {
 	const navigate = useNavigate();
 	const tags = [...new Set(idea.tags ?? [])];
+
 	return (
 		<article
-			className={style({
+			className={css({
 				display: "flex",
 				flexDirection: "column",
-				gap: 16,
-				padding: { default: 20, sm: 32 },
-				borderWidth: 1,
+				gap: "16px",
+				padding: { base: "20px", sm: "28px" },
+				borderWidth: "1px",
 				borderStyle: "solid",
-				borderColor: "gray-300",
-				borderRadius: "lg",
-				backgroundColor: "layer-1",
+				borderColor: "md.outlineVariant",
+				borderRadius: "md",
+				backgroundColor: "md.surfaceContainerLowest",
+				boxShadow: "elevation1",
 			})}
 		>
 			<header
-				className={style({
+				className={css({
 					display: "flex",
 					flexWrap: "wrap",
 					alignItems: "center",
 					justifyContent: "space-between",
-					gap: 12,
+					gap: "12px",
 				})}
 			>
-				<h2 className={style({ font: "heading-sm", margin: 0 })}>
+				<h2
+					className={css({
+						fontSize: "14px",
+						fontWeight: 600,
+						color: "md.primary",
+						letterSpacing: "0.01em",
+						margin: 0,
+					})}
+				>
 					{idea.isThread ? "Reply" : "Root idea"}
 				</h2>
-				<div className={style({ display: "flex", gap: 8 })}>
+				<div className={css({ display: "flex", gap: "8px" })}>
 					<Button
 						variant="secondary"
-						isDisabled={isDeleting}
-						onPress={() =>
+						size="sm"
+						disabled={isDeleting}
+						onClick={() =>
 							void navigate({
 								to: "/ideas/$ideaId/edit",
 								params: { ideaId: idea.id },
@@ -54,30 +63,32 @@ export function IdeaEntry({ idea, isDeleting, onDelete }: IdeaEntryProps) {
 					>
 						Edit
 					</Button>
-					<DialogTrigger>
-						<Button variant="negative" isDisabled={isDeleting}>
-							Delete
-						</Button>
-						<AlertDialog
-							title={
-								idea.isThread ? "Delete reply?" : "Delete idea and its replies?"
-							}
-							variant="destructive"
-							primaryActionLabel="Delete"
-							cancelLabel="Cancel"
-							autoFocusButton="cancel"
-							onPrimaryAction={() => onDelete(idea.id)}
-						>
-							{idea.isThread
+					<ConfirmDialog
+						trigger={
+							<Button variant="danger" size="sm" disabled={isDeleting}>
+								Delete
+							</Button>
+						}
+						title={
+							idea.isThread ? "Delete reply?" : "Delete idea and its replies?"
+						}
+						description={
+							idea.isThread
 								? "This reply will be removed from the thread."
-								: "This idea and all replies in its thread will be removed."}
-						</AlertDialog>
-					</DialogTrigger>
+								: "This idea and all replies in its thread will be removed."
+						}
+						confirmLabel="Delete"
+						cancelLabel="Cancel"
+						variant="danger"
+						onConfirm={() => onDelete(idea.id)}
+					/>
 				</div>
 			</header>
 			<p
-				className={style({
-					font: "body-lg",
+				className={css({
+					fontSize: "16px",
+					lineHeight: "1.65",
+					color: "md.onSurface",
 					margin: 0,
 					whiteSpace: "pre-wrap",
 					overflowWrap: "anywhere",
@@ -86,18 +97,16 @@ export function IdeaEntry({ idea, isDeleting, onDelete }: IdeaEntryProps) {
 				{idea.content}
 			</p>
 			{tags.length > 0 && (
-				<TagGroup aria-label="Tags">
+				<TagList ariaLabel="Tags">
 					{tags.map((tag) => (
-						<Tag key={tag} id={tag}>
-							{tag}
-						</Tag>
+						<Tag key={tag}>{tag}</Tag>
 					))}
-				</TagGroup>
+				</TagList>
 			)}
 			<p
-				className={style({
-					font: "detail",
-					color: "neutral-subdued",
+				className={css({
+					fontSize: "12px",
+					color: "md.onSurfaceVariant",
 					margin: 0,
 				})}
 			>

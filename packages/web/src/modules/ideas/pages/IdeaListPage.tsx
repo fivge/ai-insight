@@ -1,25 +1,17 @@
-import { Button, Text as ButtonText } from "@react-spectrum/s2/Button";
-import { ButtonGroup } from "@react-spectrum/s2/ButtonGroup";
-import { Form } from "@react-spectrum/s2/Form";
-import {
-	Content,
-	Heading,
-	IllustratedMessage,
-} from "@react-spectrum/s2/IllustratedMessage";
-import {
-	Content as AlertContent,
-	Heading as AlertHeading,
-	InlineAlert,
-} from "@react-spectrum/s2/InlineAlert";
-import Add from "@react-spectrum/s2/icons/Add";
-import ErrorIllustration from "@react-spectrum/s2/illustrations/linear/Error";
-import Lightbulb from "@react-spectrum/s2/illustrations/linear/Lightbulb";
-import { ListView, ListViewItem, Text } from "@react-spectrum/s2/ListView";
-import { style } from "@react-spectrum/s2/style" with { type: "macro" };
-import { TextField } from "@react-spectrum/s2/TextField";
+import { css } from "@styled-system/css";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { AlertTriangle, Lightbulb, Plus } from "lucide-react";
 import { useState } from "react";
+import {
+	Alert,
+	Button,
+	EmptyState,
+	Spinner,
+	Tag,
+	TagList,
+	TextField,
+} from "@/components/ui";
 import { queries } from "@/core/queries";
 import { getIdeas } from "../api";
 import { IdeaPage } from "../components/IdeaPage";
@@ -37,13 +29,6 @@ export function IdeaListPage() {
 		getNextPageParam: (lastPage) => lastPage.cursor ?? undefined,
 	});
 	const ideas = query.data?.pages.flatMap((page) => page.list) ?? [];
-	const loadingState = query.isPending
-		? "loading"
-		: query.isFetchingNextPage
-			? "loadingMore"
-			: query.isError
-				? "error"
-				: "idle";
 
 	const openIdea = (ideaId: string) => {
 		void navigate({
@@ -58,138 +43,227 @@ export function IdeaListPage() {
 			description="Capture thoughts now and shape them later."
 			actions={
 				<Button
-					variant="accent"
-					onPress={() => void navigate({ to: "/ideas/new" })}
+					variant="primary"
+					onClick={() => void navigate({ to: "/ideas/new" })}
 				>
-					<Add />
-					<ButtonText>New idea</ButtonText>
+					<Plus size={16} />
+					New idea
 				</Button>
 			}
 		>
-			<Form
+			<form
 				onSubmit={(event) => {
 					event.preventDefault();
 					setTag(tagInput.trim());
 				}}
+				className={css({
+					display: "flex",
+					flexWrap: "wrap",
+					alignItems: "flex-end",
+					gap: "8px",
+				})}
 			>
-				<div
-					className={style({
-						display: "flex",
-						flexWrap: "wrap",
-						alignItems: "end",
-						gap: 8,
-					})}
-				>
+				<div className={css({ flexGrow: 1, maxWidth: "280px" })}>
 					<TextField
 						label="Filter by tag"
 						value={tagInput}
-						onChange={setTagInput}
+						onValueChange={setTagInput}
 						maxLength={50}
+						placeholder="e.g. roadmap"
 					/>
-					<Button type="submit" variant="secondary">
-						Apply filter
-					</Button>
-					{tag && (
-						<Button
-							variant="secondary"
-							onPress={() => {
-								setTagInput("");
-								setTag("");
-							}}
-						>
-							Clear filter
-						</Button>
-					)}
 				</div>
-			</Form>
+				<Button type="submit" variant="secondary">
+					Apply filter
+				</Button>
+				{tag && (
+					<Button
+						variant="ghost"
+						onClick={() => {
+							setTagInput("");
+							setTag("");
+						}}
+					>
+						Clear filter
+					</Button>
+				)}
+			</form>
+
 			{query.isError && ideas.length > 0 && (
 				<div
-					className={style({
+					className={css({
 						display: "flex",
 						flexDirection: "column",
-						alignItems: "start",
-						gap: 8,
+						alignItems: "flex-start",
+						gap: "8px",
 					})}
 				>
-					<InlineAlert
-						variant="negative"
-						autoFocus
-						styles={style({ width: "full" })}
-					>
-						<AlertHeading>Unable to refresh ideas</AlertHeading>
-						<AlertContent>
-							{query.error.message || "Please try again."}
-						</AlertContent>
-					</InlineAlert>
-					<Button variant="secondary" onPress={() => void query.refetch()}>
+					<Alert title="Unable to refresh ideas" autoFocus>
+						{query.error.message || "Please try again."}
+					</Alert>
+					<Button variant="secondary" onClick={() => void query.refetch()}>
 						Retry
 					</Button>
 				</div>
 			)}
-			<ListView
-				aria-label="Ideas"
-				items={ideas}
-				loadingState={loadingState}
-				onLoadMore={() => {
-					if (query.hasNextPage && !query.isFetchingNextPage) {
-						void query.fetchNextPage();
-					}
-				}}
-				onAction={(key) => openIdea(String(key))}
-				renderEmptyState={() =>
-					query.isError ? (
-						<IllustratedMessage>
-							<ErrorIllustration />
-							<Heading>Unable to load ideas</Heading>
-							<Content>{query.error.message || "Please try again."}</Content>
-							<ButtonGroup>
-								<Button
-									variant="secondary"
-									onPress={() => void query.refetch()}
-								>
-									Retry
-								</Button>
-							</ButtonGroup>
-						</IllustratedMessage>
-					) : (
-						<IllustratedMessage>
-							<Lightbulb />
-							<Heading>{tag ? "No matching ideas" : "No ideas yet"}</Heading>
-							<Content>
-								{tag
-									? `No ideas have the tag “${tag}”. Try another tag or clear the filter.`
-									: "Create your first idea to get started."}
-							</Content>
-							<ButtonGroup>
-								<Button
-									variant="accent"
-									onPress={() => void navigate({ to: "/ideas/new" })}
-								>
-									Create idea
-								</Button>
-							</ButtonGroup>
-						</IllustratedMessage>
-					)
-				}
-				styles={style({
-					width: "full",
-					height: { default: 480, md: 640 },
-				})}
-			>
-				{(idea) => {
-					const summary = summarizeIdea(idea.content);
 
-					return (
-						<ListViewItem id={idea.id} textValue={summary || "Idea"}>
-							<Text>{summary || "Untitled idea"}</Text>
-							<Text slot="description">
-								Updated {formatIdeaDate(idea.updatedAt)}
-								{Boolean(idea.tags?.length) && ` · ${idea.tags?.join(" · ")}`}
-							</Text>
-						</ListViewItem>
-					);
-				}}
-			</ListView>
+			{query.isPending ? (
+				<div
+					className={css({
+						minHeight: "240px",
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
+					})}
+				>
+					<Spinner label="Loading ideas" size="lg" />
+				</div>
+			) : query.isError && ideas.length === 0 ? (
+				<EmptyState
+					icon={<AlertTriangle size={22} />}
+					tone="error"
+					title="Unable to load ideas"
+					description={query.error.message || "Please try again."}
+					actions={
+						<Button variant="secondary" onClick={() => void query.refetch()}>
+							Retry
+						</Button>
+					}
+				/>
+			) : ideas.length === 0 ? (
+				<EmptyState
+					icon={<Lightbulb size={22} />}
+					title={tag ? "No matching ideas" : "No ideas yet"}
+					description={
+						tag
+							? `No ideas have the tag “${tag}”. Try another tag or clear the filter.`
+							: "Create your first idea to get started."
+					}
+					actions={
+						<Button
+							variant="primary"
+							onClick={() => void navigate({ to: "/ideas/new" })}
+						>
+							Create idea
+						</Button>
+					}
+				/>
+			) : (
+				<div
+					className={css({
+						display: "flex",
+						flexDirection: "column",
+						gap: "12px",
+					})}
+				>
+					<ul
+						aria-label="Ideas"
+						className={css({
+							listStyle: "none",
+							padding: 0,
+							margin: 0,
+							display: "flex",
+							flexDirection: "column",
+							gap: "10px",
+						})}
+					>
+						{ideas.map((idea) => {
+							const summary = summarizeIdea(idea.content);
+							const ideaTags = [...new Set(idea.tags ?? [])];
+
+							return (
+								<li key={idea.id}>
+									<button
+										type="button"
+										onClick={() => openIdea(idea.id)}
+										className={css({
+											width: "100%",
+											textAlign: "left",
+											cursor: "pointer",
+											display: "flex",
+											flexDirection: "column",
+											gap: "10px",
+											padding: { base: "16px", sm: "20px" },
+											borderRadius: "md",
+											backgroundColor: "md.surfaceContainerLowest",
+											borderWidth: "1px",
+											borderStyle: "solid",
+											borderColor: "md.outlineVariant",
+											boxShadow: "elevation1",
+											transition:
+												"box-shadow 150ms ease, border-color 150ms ease, background-color 150ms ease",
+											_hover: {
+												boxShadow: "elevation2",
+												borderColor: "md.primary",
+												backgroundColor: "md.surfaceContainerLow",
+											},
+											_focusVisible: {
+												outlineWidth: "2px",
+												outlineStyle: "solid",
+												outlineColor: "md.primary",
+												outlineOffset: "2px",
+											},
+										})}
+									>
+										<span
+											className={css({
+												fontSize: "15px",
+												fontWeight: 500,
+												lineHeight: "1.5",
+												color: "md.onSurface",
+											})}
+										>
+											{summary || "Untitled idea"}
+										</span>
+										<div
+											className={css({
+												display: "flex",
+												flexWrap: "wrap",
+												alignItems: "center",
+												justifyContent: "space-between",
+												gap: "8px",
+											})}
+										>
+											<span
+												className={css({
+													fontSize: "12px",
+													color: "md.onSurfaceVariant",
+												})}
+											>
+												Updated {formatIdeaDate(idea.updatedAt)}
+											</span>
+											{ideaTags.length > 0 && (
+												<TagList ariaLabel="Tags">
+													{ideaTags.map((item) => (
+														<Tag key={item}>{item}</Tag>
+													))}
+												</TagList>
+											)}
+										</div>
+									</button>
+								</li>
+							);
+						})}
+					</ul>
+
+					{query.hasNextPage && (
+						<div
+							className={css({
+								display: "flex",
+								justifyContent: "center",
+								paddingTop: "8px",
+							})}
+						>
+							<Button
+								variant="secondary"
+								isPending={query.isFetchingNextPage}
+								onClick={() => void query.fetchNextPage()}
+							>
+								Load more
+							</Button>
+						</div>
+					)}
+				</div>
+			)}
 		</IdeaPage>
 	);
 }

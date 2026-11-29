@@ -1,12 +1,10 @@
-import { Provider } from "@react-spectrum/s2/Provider";
-import { style } from "@react-spectrum/s2/style" with { type: "macro" };
+import { css } from "@styled-system/css";
 import type { QueryClient } from "@tanstack/react-query";
 import {
 	createRootRouteWithContext,
 	HeadContent,
 	Scripts,
 } from "@tanstack/react-router";
-// import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
 
 interface MyRouterContext {
@@ -44,28 +42,17 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<HeadContent />
 			</head>
 			<body>
-				<Provider
-					styles={style({
-						width: "full",
-						height: "full",
+				<div
+					className={css({
+						width: "100%",
+						minHeight: "100%",
 						display: "flex",
 						flexDirection: "column",
+						isolation: "isolate",
 					})}
 				>
 					{children}
-				</Provider>
-				{/* <TanStackDevtools
-					config={{
-						position: "bottom-right",
-					}}
-					plugins={[
-						{
-							name: "Tanstack Router",
-							render: <TanStackRouterDevtoolsPanel />,
-						},
-						TanStackQueryDevtools,
-					]}
-				/> */}
+				</div>
 				<Scripts />
 			</body>
 		</html>
