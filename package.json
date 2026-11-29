@@ -10,7 +10,19 @@
 		}
 	},
 	"scripts": {
-		"lint": "bun --workspaces tslint && biome check",
+		"dev:server": "bun --filter @ai-insight/server dev",
+		"dev:web": "bun --filter @ai-insight/web dev",
+		"build:server-types": "bun --filter @ai-insight/server tsc",
+		"build:web": "bun --filter @ai-insight/web build",
+		"cf-typegen": "bun --filter @ai-insight/server cf-typegen",
+		"db:generate": "bun --filter @ai-insight/server db:generate",
+		"db:migrate:local": "bun --filter @ai-insight/server db:migrate:local",
+		"db:migrate:remote": "bun --filter @ai-insight/server db:migrate:remote",
+		"better-auth-gen-schema": "bun --filter @ai-insight/server better-auth-gen-schema",
+		"test": "bun run test:server && bun run test:web",
+		"test:server": "bun --filter @ai-insight/server test --run",
+		"test:web": "bun --filter @ai-insight/web test --run",
+		"lint": "bun run build:server-types && bun --workspaces tslint && biome check",
 		"lint:fix": "biome check --fix"
 	},
 	"devDependencies": {

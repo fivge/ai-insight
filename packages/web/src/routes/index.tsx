@@ -1,29 +1,36 @@
-import { Button, Text } from "@react-spectrum/s2/Button";
-import _3DAsset from "@react-spectrum/s2/icons/3DAsset";
-import { style } from "@react-spectrum/s2/style" with { type: "macro" };
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { authClient, DEFAULT_AUTH_REDIRECT } from "@/core/auth";
 
-export const Route = createFileRoute("/")({ component: App });
+export const Route = createFileRoute("/")({
+	component: HomeRedirect,
+});
 
-function App() {
-	return (
-		<div
-			className={style({
-				backgroundColor: "blue-100",
-				flexGrow: 1,
-			})}
-		>
-			<div
-				className={style({
-					padding: 24,
-				})}
-			>
-				<Button>
-					<_3DAsset />
-					<Text>Save</Text>
-				</Button>
-				<Link to="/about">About</Link>
-			</div>
-		</div>
-	);
+function HomeRedirect() {
+	const navigate = useNavigate();
+	const { data: session, isPending } = authClient.useSession();
+
+	useEffect(() => {
+		if (isPending) {
+			return;
+		}
+
+		if (session) {
+			void navigate({
+				to: DEFAULT_AUTH_REDIRECT,
+				replace: true,
+			});
+			return;
+		}
+
+		void navigate({
+			to: "/login",
+			search: {
+				redirect: DEFAULT_AUTH_REDIRECT,
+			},
+			replace: true,
+		});
+	}, [isPending, navigate, session]);
+
+	return null;
 }
