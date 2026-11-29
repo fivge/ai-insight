@@ -12,6 +12,7 @@ export function getRouter() {
 		scrollRestoration: true,
 		defaultPreload: "intent",
 		defaultPreloadStaleTime: 0,
+		// biome-ignore lint/correctness/noComponentHookFactories: Wrap is created once per router instance in getRouter
 		Wrap: ({ children }) => (
 			<QueryClientProvider client={context.queryClient}>
 				{children}

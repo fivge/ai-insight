@@ -5,8 +5,8 @@
 			"packages/*"
 		],
 		"catalog": {
-			"better-auth": "1.6.11",
-			"hono": "^4.12.2"
+			"better-auth": "1.7.29",
+			"hono": "^4.13.23"
 		}
 	},
 	"scripts": {
@@ -26,10 +26,10 @@
 		"lint:fix": "biome check --fix"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.4.5",
+		"@biomejs/biome": "2.6.9",
 		"@types/node": "^25.9.1",
-		"typescript": "^6.0.3",
-		"vitest": "^4.1.7",
-		"wrangler": "^4.70.0"
+		"typescript": "^7.0.2",
+		"vitest": "^5.1.2",
+		"wrangler": "^4.169.1"
 	}
 }

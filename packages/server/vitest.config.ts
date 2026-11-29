@@ -1,14 +1,11 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-	cloudflareTest,
-	readD1Migrations,
-} from "@cloudflare/vitest-pool-workers";
+import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig(async () => {
 	// Read all migrations in the `migrations` directory
-	const migrationsPath = path.join(__dirname, "drizzle");
+	const migrationsPath = path.join(import.meta.dirname, "drizzle");
 	const migrations = await readD1Migrations(migrationsPath);
 
 	return {
