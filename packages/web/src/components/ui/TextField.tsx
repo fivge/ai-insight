@@ -1,115 +1,32 @@
 import { Field } from "@base-ui/react/field";
-import { css, cva } from "@styled-system/css";
+import { cva, cx } from "@styled-system/css";
 import type { InputHTMLAttributes } from "react";
+import {
+	FieldOutline,
+	type FieldSize,
+	fieldContainerClass,
+	fieldControlClass,
+	fieldLabelRecipe,
+	fieldRootClass,
+	fieldTone,
+	requiredMarkClass,
+	supportingTextRecipe,
+} from "./field-outline";
 
-const rootClass = css({
-	display: "flex",
-	flexDirection: "column",
-	gap: "6px",
-	width: "100%",
-	minWidth: 0,
-});
-
-const labelClass = css({
-	fontSize: "13px",
-	fontWeight: 500,
-	color: "md.onSurface",
-	display: "inline-flex",
-	alignItems: "center",
-	gap: "3px",
-	transitionProperty: "color",
-	transitionDuration: "defaultEffects",
-	transitionTimingFunction: "defaultEffects",
-	// MD3 outlined field: the label takes the focus / error colour.
-	"&[data-focused]": {
-		color: "md.primary",
-	},
-	"&[data-invalid]": {
-		color: "md.error",
-	},
-	_disabled: {
-		color: "md.onSurface/38",
-	},
-});
-
-const requiredMarkClass = css({
-	color: "md.primary",
-});
-
+/**
+ * Control sizes: `lg` is the MD3 outlined field (56px); `md` is a dense 40px
+ * variant for toolbars and inline filters.
+ */
 const inputRecipe = cva({
-	base: {
-		width: "100%",
-		borderRadius: "xs",
-		backgroundColor: "md.surfaceContainerLowest",
-		color: "md.onSurface",
-		borderWidth: "1px",
-		borderStyle: "solid",
-		borderColor: "md.outline",
-		outline: "none",
-		transitionProperty: "border-color, box-shadow, background-color, color",
-		transitionDuration: "defaultEffects",
-		transitionTimingFunction: "defaultEffects",
-		_placeholder: {
-			color: "md.onSurfaceVariant",
-			opacity: 0.72,
-		},
-		_hover: {
-			borderColor: "md.onSurface",
-		},
-		_focus: {
-			borderColor: "md.primary",
-			boxShadow: "inset 0 0 0 1px token(colors.md.primary)",
-		},
-		_disabled: {
-			cursor: "not-allowed",
-			color: "md.onSurface/38",
-			borderColor: "md.onSurface/12",
-		},
-	},
 	variants: {
 		size: {
-			md: {
-				height: "40px",
-				paddingInline: "12px",
-				fontSize: "14px",
-			},
-			lg: {
-				height: "46px",
-				paddingInline: "14px",
-				fontSize: "15px",
-			},
-		},
-		invalid: {
-			true: {
-				borderColor: "md.error",
-				_hover: {
-					borderColor: "md.error",
-				},
-				_focus: {
-					borderColor: "md.error",
-					boxShadow: "inset 0 0 0 1px token(colors.md.error)",
-				},
-			},
+			md: { height: "40px", paddingInline: "12px" },
+			lg: { height: "56px", paddingInline: "16px" },
 		},
 	},
 	defaultVariants: {
 		size: "md",
 	},
-});
-
-const descriptionClass = css({
-	fontSize: "12px",
-	lineHeight: "1.45",
-	color: "md.onSurfaceVariant",
-	margin: 0,
-});
-
-const errorClass = css({
-	fontSize: "12px",
-	lineHeight: "1.45",
-	color: "md.error",
-	fontWeight: 500,
-	margin: 0,
 });
 
 export type TextFieldProps = Omit<
@@ -120,10 +37,11 @@ export type TextFieldProps = Omit<
 	description?: string;
 	errorMessage?: string;
 	isInvalid?: boolean;
-	size?: "md" | "lg";
+	size?: FieldSize;
 	onValueChange?: (value: string) => void;
 };
 
+/** MD3 outlined text field with a floating label (Base UI Field). */
 export function TextField({
 	label,
 	description,
@@ -132,41 +50,56 @@ export function TextField({
 	size = "md",
 	required,
 	disabled,
+	placeholder,
 	onValueChange,
 	...inputProps
 }: TextFieldProps) {
 	const invalid = Boolean(isInvalid || errorMessage);
+	const tone = fieldTone({ invalid, disabled });
 
 	return (
 		<Field.Root
-			className={rootClass}
+			className={fieldRootClass}
 			invalid={invalid}
 			disabled={disabled}
 			name={inputProps.name}
 		>
-			<Field.Label className={labelClass}>
-				{label}
-				{required && (
-					<span aria-hidden="true" className={requiredMarkClass}>
-						*
-					</span>
-				)}
-			</Field.Label>
-			<Field.Control
-				required={required}
-				disabled={disabled}
-				aria-invalid={invalid || undefined}
-				className={inputRecipe({ size, invalid })}
-				onValueChange={onValueChange}
-				{...inputProps}
-			/>
+			<div data-field-container="" className={fieldContainerClass}>
+				<Field.Control
+					required={required}
+					disabled={disabled}
+					aria-invalid={invalid || undefined}
+					// A placeholder is required for `:placeholder-shown` (float detection).
+					placeholder={placeholder || " "}
+					className={cx(fieldControlClass, inputRecipe({ size }))}
+					onValueChange={onValueChange}
+					{...inputProps}
+				/>
+				<Field.Label className={fieldLabelRecipe({ size, tone })}>
+					{label}
+					{required && (
+						<span aria-hidden="true" className={requiredMarkClass}>
+							*
+						</span>
+					)}
+				</Field.Label>
+				<FieldOutline
+					label={label}
+					required={required}
+					size={size}
+					tone={tone}
+				/>
+			</div>
 			{errorMessage ? (
-				<Field.Error match={true} className={errorClass}>
+				<Field.Error
+					match={true}
+					className={supportingTextRecipe({ size, tone: "invalid" })}
+				>
 					{errorMessage}
 				</Field.Error>
 			) : (
 				description && (
-					<Field.Description className={descriptionClass}>
+					<Field.Description className={supportingTextRecipe({ size, tone })}>
 						{description}
 					</Field.Description>
 				)

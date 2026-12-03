@@ -43,16 +43,13 @@ const iconBadgeRecipe = cva({
 });
 
 const titleClass = css({
-	fontSize: "17px",
-	fontWeight: 600,
-	lineHeight: "1.35",
+	textStyle: "titleMedium",
 	margin: 0,
 	color: "md.onSurface",
 });
 
 const descriptionClass = css({
-	fontSize: "14px",
-	lineHeight: "1.55",
+	textStyle: "bodyMedium",
 	color: "md.onSurfaceVariant",
 	maxWidth: "420px",
 	margin: 0,

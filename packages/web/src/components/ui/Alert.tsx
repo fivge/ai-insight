@@ -65,15 +65,12 @@ const bodyClass = css({
 });
 
 const titleClass = css({
-	fontSize: "14px",
-	fontWeight: 600,
-	lineHeight: "1.4",
+	textStyle: "titleSmall",
 	margin: 0,
 });
 
 const contentClass = css({
-	fontSize: "13px",
-	lineHeight: "1.5",
+	textStyle: "bodyMedium",
 	margin: 0,
 });
 

@@ -26,8 +26,9 @@
 1. **MD3 Tokens 集中管理**：[md3-theme.ts](../packages/web/src/styles/md3-theme.ts) 在构建期通过 Google 官方 `@material/material-color-utilities` 生成全套 Light / Dark 语义色，由 [panda.config.ts](../packages/web/panda.config.ts) 注册为 `md.*` 语义 Token。组件中只写语义名（如 `md.primary`、`md.surfaceContainerLowest`、`elevation1`），不写散落硬编码色值。
 2. **克制使用 Panda CSS**：只使用 `css()` 与 `cva()`（标准 CSS 属性名 + TypeScript 自动补全），不引入 JSX style props、`styled()` factory 或 `slotRecipes` 等复杂抽象。
 3. **行为与无障碍交由 Base UI**：表单字段绑定使用 `@base-ui/react/field`，删除二次确认弹窗使用 `@base-ui/react/alert-dialog`；后续新增 Dialog、Combobox、Menu、Popover、Tabs、Toast 等复杂交互组件时直接从 `@base-ui/react` 按需引入。
-4. **MD3 动效与形状变化**：只使用 `easings` / `durations` / `animations` token，可交互元素组合 `stateLayerClass` + `focusRingClass`，详见 [md3-motion-and-shape.md](md3-motion-and-shape.md)。
-5. **MD3 Shape Scale 与层级**：严格遵循 Google Material Design 3 Shape Scale（`none 0px` / `xs 4px` 输入框 / `sm 8px` 标签 Chip / `md 12px` 卡片与提示条 / `lg 16px` 独立容器 / `xl 28px` 弹窗 / `full` 按钮）与 MD3 Elevation 1~3 阴影阶梯。
+4. **MD3 组件与字体**：组件清单、用法与 `textStyle` 字体阶梯见 [md3-components.md](md3-components.md)，新代码优先使用其中的组件。
+5. **MD3 动效与形状变化**：只使用 `easings` / `durations` / `animations` token，可交互元素组合 `stateLayerClass` + `focusRingClass`，详见 [md3-motion-and-shape.md](md3-motion-and-shape.md)。
+6. **MD3 Shape Scale 与层级**：严格遵循 Google Material Design 3 Shape Scale（`none 0px` / `xs 4px` 输入框 / `sm 8px` 标签 Chip / `md 12px` 卡片与提示条 / `lg 16px` 独立容器 / `xl 28px` 弹窗 / `full` 按钮）与 MD3 Elevation 1~3 阴影阶梯。
 
 ## 数据与交互
 
@@ -51,3 +52,5 @@
 
 - [x] **MD3 Motion（动效体系）**：缓动与时长 token；Expressive 弹簧在构建期编译为 CSS `linear()`；Dialog 进入和退出；TanStack Router View Transition 实现 fade through 页面切换；`prefers-reduced-motion` 在 token 层统一处理。
 - [x] **MD3 Shape Morphing（形状变化）**：按钮按下时圆角收紧（effects 弹簧）；`ToggleButton` 选中时圆形与方形互换（spatial 弹簧），基于 `@base-ui/react/toggle` 的 `data-pressed`。
+- [x] **MD3 组件补齐**：字体 textStyles、`IconButton`、`Card`、`FilterChip`、`Snackbar`、`TopAppBar`，`TextField` / `TextArea` 改为浮动标签，详见 [md3-components.md](md3-components.md)。
+- [ ] **业务页面改用新组件**：见 [md3-components.md](md3-components.md) 第 4 节。

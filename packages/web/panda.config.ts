@@ -5,6 +5,7 @@ import {
 	MD3_EASINGS,
 } from "./src/styles/md3-motion";
 import { createMd3SemanticColorTokens } from "./src/styles/md3-theme";
+import { createMd3TextStyles } from "./src/styles/md3-typography";
 
 const motion = createMd3MotionTokens();
 
@@ -15,7 +16,11 @@ export default defineConfig({
 	presets: ["@pandacss/preset-base"],
 	preflight: true,
 	include: ["./src/**/*.{ts,tsx}"],
-	exclude: ["./src/styles/md3-theme.ts", "./src/styles/md3-motion.ts"],
+	exclude: [
+		"./src/styles/md3-theme.ts",
+		"./src/styles/md3-motion.ts",
+		"./src/styles/md3-typography.ts",
+	],
 	outdir: "styled-system",
 	importMap: "@styled-system",
 	conditions: {
@@ -65,6 +70,8 @@ export default defineConfig({
 			lg: "1024px",
 		},
 		extend: {
+			// MD3 type scale: `textStyle: "bodyMedium"`, `"titleSmallEmphasized"`, …
+			textStyles: createMd3TextStyles(),
 			tokens: {
 				easings: motion.easings,
 				durations: motion.durations,

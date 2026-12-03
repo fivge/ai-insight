@@ -2,7 +2,11 @@ import { Toggle } from "@base-ui/react/toggle";
 import { cva, cx } from "@styled-system/css";
 import type { ReactNode } from "react";
 import { focusRingClass, stateLayerClass } from "@/styles/md3-interaction";
-import { type ButtonShape, type ButtonSize, buttonShapeRecipe } from "./Button";
+import {
+	type ButtonShape,
+	type ButtonSize,
+	buttonShapeRecipe,
+} from "./button-shape";
 
 const HOVERED = "&:is(:hover, [data-hover]):not(:disabled, [data-disabled])";
 
@@ -99,7 +103,12 @@ export function ToggleButton({
 			{...props}
 			onPressedChange={(pressed) => onPressedChange?.(pressed)}
 			className={cx(
-				buttonShapeRecipe({ size, shape, motion: "spatial" }),
+				buttonShapeRecipe({
+					size,
+					shape,
+					content: "label",
+					motion: "spatial",
+				}),
 				toggleColorRecipe({ variant }),
 				stateLayerClass,
 				focusRingClass,

@@ -10,8 +10,7 @@ const listWrapperClass = css({
 });
 
 const listLabelClass = css({
-	fontSize: "13px",
-	fontWeight: 500,
+	textStyle: "labelLarge",
 	color: "md.onSurface",
 });
 
@@ -33,10 +32,7 @@ const tagRecipe = cva({
 		height: "32px",
 		paddingInline: "16px",
 		borderRadius: "sm",
-		fontSize: "14px",
-		fontWeight: 500,
-		lineHeight: "20px",
-		letterSpacing: "0.1px",
+		textStyle: "labelLarge",
 		borderWidth: "1px",
 		borderStyle: "solid",
 		maxWidth: "100%",

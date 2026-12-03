@@ -65,20 +65,14 @@ const popupClass = css({
 	},
 });
 
-// MD3 `headlineSmall`.
 const titleClass = css({
-	fontSize: "24px",
-	fontWeight: 400,
-	lineHeight: "32px",
+	textStyle: "headlineSmall",
 	margin: 0,
 	color: "md.onSurface",
 });
 
-// MD3 `bodyMedium`.
 const descriptionClass = css({
-	fontSize: "14px",
-	lineHeight: "20px",
-	letterSpacing: "0.25px",
+	textStyle: "bodyMedium",
 	margin: 0,
 	color: "md.onSurfaceVariant",
 });

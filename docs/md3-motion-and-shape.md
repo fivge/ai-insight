@@ -119,11 +119,12 @@ transitionTimingFunction: "token(easings.defaultEffects), token(easings.defaultS
 | 组件 | 改动 |
 | --- | --- |
 | Tag（Chip） | 32px 高、8px 圆角、`labelLarge` 字号、左右 16px；tonal 使用 `secondaryContainer`，outlined 描边使用 `outlineVariant`；可移除的 chip 新增时淡入并从 80% 弹到 100%；移除按钮带圆形状态层 |
-| TextField / TextArea | 聚焦描边向内加粗到 2px，不再撑大外框；标签在聚焦时变 `primary`、出错时变 `error`；禁用态按 MD3 透明度规则 |
+| TextField / TextArea | MD3 浮动标签：标签静止在框内，聚焦或有值时缩小上浮到描边缺口中（纯 CSS，见 [md3-components.md](md3-components.md) 2.4）；聚焦描边加粗到 2px，不撑大外框 |
 | ConfirmDialog | `scrim` 32% 遮罩；弹窗进入 `medium4` + `emphasizedDecelerate`，退出 `short4` + `emphasizedAccelerate`；标题 `headlineSmall`；取消按钮改为文字按钮 |
 | Alert | 出现时淡入并下移就位 |
 | 想法列表卡片 | Outlined card：静止 Elevation 0，悬停 Elevation 1 并叠加状态层，带焦点环；新条目淡入并上浮 |
 | Spinner | MD3 环形进度指示器：外圈匀速旋转，弧线长度周期性伸缩 |
+| IconButton / FilterChip / Card / Snackbar / TopAppBar | 新增组件，用法见 [md3-components.md](md3-components.md) |
 
 ## 5. 进入/退出与页面切换
 
@@ -138,7 +139,7 @@ transitionTimingFunction: "token(easings.defaultEffects), token(easings.defaultS
 2. 可点击的自定义元素一律组合 `stateLayerClass` + `focusRingClass`，不再自己写 hover 底色和 outline。
 3. 需要回弹的只有"移动或形变"（Spatial）；颜色与透明度不回弹（Effects）。
 4. 形变的圆角用具体 px 值（圆形取高度的一半），不要从 `full`（9999px）开始过渡。
-5. `/ui-demo` 的 2b、2c 两节可以直接体验形状变化和各条弹簧曲线（点击 Play）。
+5. `/ui-demo` 的 2b、2c、2d 三节可以直接体验形状变化和各条弹簧曲线（点击 Play）。
 
 ## 7. 何时引入 JS 动画库（Motion）
 
