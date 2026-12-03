@@ -8,6 +8,8 @@
 | --- | --- |
 | MD3 语义色表生成（唯一色板源） | [md3-theme.ts](../packages/web/src/styles/md3-theme.ts) |
 | Panda 全局 Token、圆角与 Elevation 阴影 | [panda.config.ts](../packages/web/panda.config.ts) |
+| MD3 动效 Token（缓动、时长、弹簧 → CSS `linear()`） | [md3-motion.ts](../packages/web/src/styles/md3-motion.ts) |
+| 状态层、焦点环、页面切换标记 | [md3-interaction.ts](../packages/web/src/styles/md3-interaction.ts) |
 | 共享基础 UI 原语（Button / Field / AlertDialog 等） | [components/ui/index.ts](../packages/web/src/components/ui/index.ts) |
 | 全套组件效果与配色质感演示页 | [ui-demo.tsx](../packages/web/src/routes/ui-demo.tsx)（访问 `/ui-demo`） |
 | 列表、标签筛选和分页 | [IdeaListPage.tsx](../packages/web/src/modules/ideas/pages/IdeaListPage.tsx) |
@@ -24,7 +26,8 @@
 1. **MD3 Tokens 集中管理**：[md3-theme.ts](../packages/web/src/styles/md3-theme.ts) 在构建期通过 Google 官方 `@material/material-color-utilities` 生成全套 Light / Dark 语义色，由 [panda.config.ts](../packages/web/panda.config.ts) 注册为 `md.*` 语义 Token。组件中只写语义名（如 `md.primary`、`md.surfaceContainerLowest`、`elevation1`），不写散落硬编码色值。
 2. **克制使用 Panda CSS**：只使用 `css()` 与 `cva()`（标准 CSS 属性名 + TypeScript 自动补全），不引入 JSX style props、`styled()` factory 或 `slotRecipes` 等复杂抽象。
 3. **行为与无障碍交由 Base UI**：表单字段绑定使用 `@base-ui/react/field`，删除二次确认弹窗使用 `@base-ui/react/alert-dialog`；后续新增 Dialog、Combobox、Menu、Popover、Tabs、Toast 等复杂交互组件时直接从 `@base-ui/react` 按需引入。
-4. **MD3 Shape Scale 与层级**：严格遵循 Google Material Design 3 Shape Scale（`none 0px` / `xs 4px` 输入框 / `sm 8px` 标签 Chip / `md 12px` 卡片与提示条 / `lg 16px` 独立容器 / `xl 28px` 弹窗 / `full` 按钮）与 MD3 Elevation 1~3 阴影阶梯。
+4. **MD3 动效与形状变化**：只使用 `easings` / `durations` / `animations` token，可交互元素组合 `stateLayerClass` + `focusRingClass`，详见 [md3-motion-and-shape.md](md3-motion-and-shape.md)。
+5. **MD3 Shape Scale 与层级**：严格遵循 Google Material Design 3 Shape Scale（`none 0px` / `xs 4px` 输入框 / `sm 8px` 标签 Chip / `md 12px` 卡片与提示条 / `lg 16px` 独立容器 / `xl 28px` 弹窗 / `full` 按钮）与 MD3 Elevation 1~3 阴影阶梯。
 
 ## 数据与交互
 
@@ -42,7 +45,9 @@
 - `bun run test`（服务端真实 D1 集成测试 + 前端 Vitest/JSDOM 单测）
 - `bun run build:web`（前端 Vite 8 生产构建与 SPA 预渲染）
 
-## 后续待办（MD3 动效与形状变化）
+## MD3 动效与形状变化
 
-- [ ] **MD3 Motion（动效体系）**：调研并沉淀 MD3 标准缓动曲线 / 弹簧物理（Emphasized / Standard / Expressive spring tokens）到 `panda.config.ts`，思考如何在按钮点击、弹窗入离场、列表展开以及 React 19.3 `<ViewTransition>` 页面切换中克制而自然地运用，同时兼容 `prefers-reduced-motion`。
-- [ ] **MD3 Shape Morphing（形状变化）**：参考 Material Design 3（含 M3 Expressive）的交互形变理念（如按钮按压/选中态从 `full` 平滑形变为 `md` / `sm`、卡片选中/展开态圆角变化、Chip 切换态形变等），评估在 Panda CSS Token 与 `@base-ui/react` 状态属性（`data-pressed` / `data-checked` / `data-open`）下的统一封装方式与使用边界，避免过度炫技影响效率。
+已完成，规范、数值来源与使用约定见 [md3-motion-and-shape.md](md3-motion-and-shape.md)。
+
+- [x] **MD3 Motion（动效体系）**：缓动与时长 token；Expressive 弹簧在构建期编译为 CSS `linear()`；Dialog 进入和退出；TanStack Router View Transition 实现 fade through 页面切换；`prefers-reduced-motion` 在 token 层统一处理。
+- [x] **MD3 Shape Morphing（形状变化）**：按钮按下时圆角收紧（effects 弹簧）；`ToggleButton` 选中时圆形与方形互换（spatial 弹簧），基于 `@base-ui/react/toggle` 的 `data-pressed`。

@@ -1,5 +1,6 @@
-import { css } from "@styled-system/css";
+import { css, cx } from "@styled-system/css";
 import type { ReactNode } from "react";
+import { pageTransitionClass } from "@/styles/md3-interaction";
 
 type IdeaPageProps = {
 	title: string;
@@ -16,11 +17,14 @@ export function IdeaPage({
 }: IdeaPageProps) {
 	return (
 		<main
-			className={css({
-				width: "100%",
-				flexGrow: 1,
-				padding: { base: "16px", sm: "24px", lg: "32px" },
-			})}
+			className={cx(
+				css({
+					width: "100%",
+					flexGrow: 1,
+					padding: { base: "16px", sm: "24px", lg: "32px" },
+				}),
+				pageTransitionClass,
+			)}
 		>
 			<div
 				className={css({

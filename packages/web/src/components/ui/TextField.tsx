@@ -17,6 +17,19 @@ const labelClass = css({
 	display: "inline-flex",
 	alignItems: "center",
 	gap: "3px",
+	transitionProperty: "color",
+	transitionDuration: "defaultEffects",
+	transitionTimingFunction: "defaultEffects",
+	// MD3 outlined field: the label takes the focus / error colour.
+	"&[data-focused]": {
+		color: "md.primary",
+	},
+	"&[data-invalid]": {
+		color: "md.error",
+	},
+	_disabled: {
+		color: "md.onSurface/38",
+	},
 });
 
 const requiredMarkClass = css({
@@ -33,8 +46,9 @@ const inputRecipe = cva({
 		borderStyle: "solid",
 		borderColor: "md.outline",
 		outline: "none",
-		transition:
-			"border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease",
+		transitionProperty: "border-color, box-shadow, background-color, color",
+		transitionDuration: "defaultEffects",
+		transitionTimingFunction: "defaultEffects",
 		_placeholder: {
 			color: "md.onSurfaceVariant",
 			opacity: 0.72,
@@ -44,12 +58,12 @@ const inputRecipe = cva({
 		},
 		_focus: {
 			borderColor: "md.primary",
-			boxShadow: "0 0 0 1px token(colors.md.primary)",
+			boxShadow: "inset 0 0 0 1px token(colors.md.primary)",
 		},
 		_disabled: {
-			opacity: 0.55,
 			cursor: "not-allowed",
-			backgroundColor: "md.surfaceContainer",
+			color: "md.onSurface/38",
+			borderColor: "md.onSurface/12",
 		},
 	},
 	variants: {
@@ -73,7 +87,7 @@ const inputRecipe = cva({
 				},
 				_focus: {
 					borderColor: "md.error",
-					boxShadow: "0 0 0 1px token(colors.md.error)",
+					boxShadow: "inset 0 0 0 1px token(colors.md.error)",
 				},
 			},
 		},

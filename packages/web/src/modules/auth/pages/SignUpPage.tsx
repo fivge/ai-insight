@@ -1,8 +1,9 @@
-import { css } from "@styled-system/css";
+import { css, cx } from "@styled-system/css";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { Alert, Button, TextField } from "@/components/ui";
 import { authClient } from "@/core/auth";
+import { pageTransitionClass } from "@/styles/md3-interaction";
 
 interface SignUpPageProps {
 	redirect: string;
@@ -73,16 +74,19 @@ export default function SignUpPage({ redirect }: SignUpPageProps) {
 
 	return (
 		<div
-			className={css({
-				display: "flex",
-				flexDirection: "column",
-				justifyContent: "center",
-				alignItems: "center",
-				flexGrow: 1,
-				width: "100%",
-				backgroundColor: "md.surface",
-				padding: "24px",
-			})}
+			className={cx(
+				css({
+					display: "flex",
+					flexDirection: "column",
+					justifyContent: "center",
+					alignItems: "center",
+					flexGrow: 1,
+					width: "100%",
+					backgroundColor: "md.surface",
+					padding: "24px",
+				}),
+				pageTransitionClass,
+			)}
 		>
 			<div
 				className={css({

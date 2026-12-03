@@ -2,6 +2,8 @@ import { css } from "@styled-system/css";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
 	AlertTriangle,
+	Bold,
+	Heart,
 	Lightbulb,
 	Moon,
 	Plus,
@@ -20,6 +22,7 @@ import {
 	TagList,
 	TextArea,
 	TextField,
+	ToggleButton,
 } from "@/components/ui";
 
 export const Route = createFileRoute("/ui-demo")({
@@ -58,6 +61,71 @@ const rowClass = css({
 	alignItems: "center",
 	gap: "10px",
 });
+
+const motionTrackClass = css({
+	position: "relative",
+	height: "20px",
+	borderRadius: "full",
+	backgroundColor: "md.surfaceContainerHighest",
+});
+
+const motionBallBase = {
+	position: "absolute",
+	top: 0,
+	left: 0,
+	width: "20px",
+	height: "20px",
+	borderRadius: "full",
+	backgroundColor: "md.primary",
+	transitionProperty: "left",
+	"[data-played] &": { left: "calc(100% - 20px)" },
+} as const;
+
+// One literal class per token so Panda can extract each easing statically.
+const motionSamples = [
+	{
+		label: "fastSpatial · spring",
+		cls: css(motionBallBase, {
+			transitionDuration: "fastSpatial",
+			transitionTimingFunction: "fastSpatial",
+		}),
+	},
+	{
+		label: "defaultSpatial · spring",
+		cls: css(motionBallBase, {
+			transitionDuration: "defaultSpatial",
+			transitionTimingFunction: "defaultSpatial",
+		}),
+	},
+	{
+		label: "slowSpatial · spring",
+		cls: css(motionBallBase, {
+			transitionDuration: "slowSpatial",
+			transitionTimingFunction: "slowSpatial",
+		}),
+	},
+	{
+		label: "defaultEffects · spring (no bounce)",
+		cls: css(motionBallBase, {
+			transitionDuration: "defaultEffects",
+			transitionTimingFunction: "defaultEffects",
+		}),
+	},
+	{
+		label: "emphasizedDecelerate · medium4 (enter)",
+		cls: css(motionBallBase, {
+			transitionDuration: "medium4",
+			transitionTimingFunction: "emphasizedDecelerate",
+		}),
+	},
+	{
+		label: "emphasizedAccelerate · short4 (exit)",
+		cls: css(motionBallBase, {
+			transitionDuration: "short4",
+			transitionTimingFunction: "emphasizedAccelerate",
+		}),
+	},
+] as const;
 
 const colorSwatches = [
 	{
@@ -150,6 +218,8 @@ function UiDemoPage() {
 	const [tags, setTags] = useState(["material-3", "dusty-rose", "panda-css"]);
 	const [tagDraft, setTagDraft] = useState("");
 	const [dialogFeedback, setDialogFeedback] = useState<string | null>(null);
+	const [isFavorite, setIsFavorite] = useState(false);
+	const [motionPlayed, setMotionPlayed] = useState(false);
 
 	const addTag = () => {
 		const trimmed = tagDraft.trim();
@@ -382,8 +452,9 @@ function UiDemoPage() {
 					<div>
 						<h2 className={sectionTitleClass}>2. Buttons</h2>
 						<p className={sectionDescClass}>
-							Variants (primary / tonal / secondary / danger / ghost), sizes (sm
-							/ md / lg), icons, disabled, and loading states.
+							MD3 Filled (primary) / Filled tonal / Outlined (secondary) /
+							danger / Text (ghost); MD3 Expressive sizes XS / S / M. Press and
+							hold to see the corners tighten (effects spring, no bounce).
 						</p>
 					</div>
 					<div className={rowClass}>
@@ -403,9 +474,12 @@ function UiDemoPage() {
 						<Button variant="ghost">Ghost Text</Button>
 					</div>
 					<div className={rowClass}>
-						<Button size="sm">Small (32px)</Button>
-						<Button size="md">Medium (40px)</Button>
-						<Button size="lg">Large (46px)</Button>
+						<Button size="sm">sm · XS (32px)</Button>
+						<Button size="md">md · S (40px)</Button>
+						<Button size="lg">lg · M (56px)</Button>
+						<Button variant="tonal" shape="square">
+							Square shape
+						</Button>
 						<Button variant="primary" disabled>
 							Disabled
 						</Button>
@@ -419,6 +493,84 @@ function UiDemoPage() {
 						>
 							{isPendingDemo ? "Saving…" : "Click to test loading"}
 						</Button>
+					</div>
+				</section>
+
+				{/* 2b. Shape morphing */}
+				<section className={sectionClass}>
+					<div>
+						<h2 className={sectionTitleClass}>
+							2b. Shape Morphing (Toggle Buttons)
+						</h2>
+						<p className={sectionDescClass}>
+							Selecting a round toggle morphs it to square (and a square one to
+							round) with the expressive fast spatial spring; pressing tightens
+							the corners further.
+						</p>
+					</div>
+					<div className={rowClass}>
+						<ToggleButton
+							pressed={isFavorite}
+							onPressedChange={setIsFavorite}
+							aria-label="Favorite"
+						>
+							<Heart />
+							{isFavorite ? "Saved" : "Save"}
+						</ToggleButton>
+						<ToggleButton variant="tonal" defaultPressed>
+							Tonal
+						</ToggleButton>
+						<ToggleButton variant="outlined">Outlined</ToggleButton>
+						<ToggleButton variant="filled" shape="square">
+							Square → round
+						</ToggleButton>
+						<ToggleButton disabled>Disabled</ToggleButton>
+					</div>
+					<div className={rowClass}>
+						<ToggleButton size="sm" aria-label="Bold">
+							<Bold />
+						</ToggleButton>
+						<ToggleButton size="md">Small · 40px</ToggleButton>
+						<ToggleButton size="lg">Medium · 56px</ToggleButton>
+					</div>
+				</section>
+
+				{/* 2c. Motion tokens */}
+				<section className={sectionClass}>
+					<div>
+						<h2 className={sectionTitleClass}>2c. Motion Tokens</h2>
+						<p className={sectionDescClass}>
+							Expressive motion scheme springs (compiled to CSS linear()) and
+							MD3 easing/duration pairs. With reduced motion enabled, spatial
+							springs jump instantly.
+						</p>
+					</div>
+					<div>
+						<Button
+							variant="tonal"
+							size="sm"
+							onClick={() => setMotionPlayed((value) => !value)}
+						>
+							{motionPlayed ? "Reverse" : "Play"}
+						</Button>
+					</div>
+					<div
+						data-played={motionPlayed || undefined}
+						className={css({
+							display: "grid",
+							gridTemplateColumns: { base: "1fr", sm: "220px 1fr" },
+							alignItems: "center",
+							gap: { base: "6px 0", sm: "12px 16px" },
+						})}
+					>
+						{motionSamples.map((sample) => (
+							<div key={sample.label} className={css({ display: "contents" })}>
+								<span className={sectionDescClass}>{sample.label}</span>
+								<div className={motionTrackClass}>
+									<span className={sample.cls} />
+								</div>
+							</div>
+						))}
 					</div>
 				</section>
 

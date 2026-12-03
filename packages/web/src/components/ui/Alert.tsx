@@ -14,6 +14,17 @@ const alertRecipe = cva({
 		borderStyle: "solid",
 		borderLeftWidth: "3px",
 		outline: "none",
+		// Enter: fade (effects spring) and settle down into place (spatial
+		// spring, which collapses to 0ms for reduced motion).
+		transitionProperty: "opacity, transform",
+		transitionDuration:
+			"token(durations.defaultEffects), token(durations.defaultSpatial)",
+		transitionTimingFunction:
+			"token(easings.defaultEffects), token(easings.defaultSpatial)",
+		_starting: {
+			opacity: 0,
+			transform: "translateY(-8px)",
+		},
 	},
 	variants: {
 		variant: {

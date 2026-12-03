@@ -1,4 +1,4 @@
-import { css } from "@styled-system/css";
+import { css, cx } from "@styled-system/css";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { AlertTriangle, Lightbulb, Plus } from "lucide-react";
@@ -13,6 +13,7 @@ import {
 	TextField,
 } from "@/components/ui";
 import { queries } from "@/core/queries";
+import { focusRingClass, stateLayerClass } from "@/styles/md3-interaction";
 import { getIdeas } from "../api";
 import { IdeaPage } from "../components/IdeaPage";
 import { formatIdeaDate, summarizeIdea } from "../utils";
@@ -171,38 +172,53 @@ export function IdeaListPage() {
 							const ideaTags = [...new Set(idea.tags ?? [])];
 
 							return (
-								<li key={idea.id}>
+								<li
+									key={idea.id}
+									className={css({
+										// New items fade in and rise slightly (spatial part is
+										// dropped for reduced motion).
+										transitionProperty: "opacity, transform",
+										transitionDuration:
+											"token(durations.defaultEffects), token(durations.defaultSpatial)",
+										transitionTimingFunction:
+											"token(easings.defaultEffects), token(easings.defaultSpatial)",
+										_starting: {
+											opacity: 0,
+											transform: "translateY(12px)",
+										},
+									})}
+								>
 									<button
 										type="button"
 										onClick={() => openIdea(idea.id)}
-										className={css({
-											width: "100%",
-											textAlign: "left",
-											cursor: "pointer",
-											display: "flex",
-											flexDirection: "column",
-											gap: "10px",
-											padding: { base: "16px", sm: "20px" },
-											borderRadius: "md",
-											backgroundColor: "md.surfaceContainerLowest",
-											borderWidth: "1px",
-											borderStyle: "solid",
-											borderColor: "md.outlineVariant",
-											boxShadow: "elevation1",
-											transition:
-												"box-shadow 150ms ease, border-color 150ms ease, background-color 150ms ease",
-											_hover: {
-												boxShadow: "elevation2",
-												borderColor: "md.primary",
-												backgroundColor: "md.surfaceContainerLow",
-											},
-											_focusVisible: {
-												outlineWidth: "2px",
-												outlineStyle: "solid",
-												outlineColor: "md.primary",
-												outlineOffset: "2px",
-											},
-										})}
+										className={cx(
+											// MD3 outlined card: flat at rest, elevation 1 and an
+											// 8% state layer on hover, 10% when pressed/focused.
+											css({
+												width: "100%",
+												textAlign: "left",
+												cursor: "pointer",
+												display: "flex",
+												flexDirection: "column",
+												gap: "10px",
+												padding: { base: "16px", sm: "20px" },
+												borderRadius: "md",
+												color: "md.onSurface",
+												backgroundColor: "md.surfaceContainerLowest",
+												borderWidth: "1px",
+												borderStyle: "solid",
+												borderColor: "md.outlineVariant",
+												boxShadow: "elevation0",
+												transitionProperty: "box-shadow",
+												transitionDuration: "defaultEffects",
+												transitionTimingFunction: "defaultEffects",
+												"@media (hover: hover)": {
+													_hover: { boxShadow: "elevation1" },
+												},
+											}),
+											stateLayerClass,
+											focusRingClass,
+										)}
 									>
 										<span
 											className={css({

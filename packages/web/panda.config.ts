@@ -1,17 +1,31 @@
 import { defineConfig } from "@pandacss/dev";
+import {
+	createMd3MotionTokens,
+	MD3_DURATIONS,
+	MD3_EASINGS,
+} from "./src/styles/md3-motion";
 import { createMd3SemanticColorTokens } from "./src/styles/md3-theme";
+
+const motion = createMd3MotionTokens();
+
+/** View-transition name shared by every page's main content region. */
+const PAGE_TRANSITION_NAME = "md3-page";
 
 export default defineConfig({
 	presets: ["@pandacss/preset-base"],
 	preflight: true,
 	include: ["./src/**/*.{ts,tsx}"],
-	exclude: ["./src/styles/md3-theme.ts"],
+	exclude: ["./src/styles/md3-theme.ts", "./src/styles/md3-motion.ts"],
 	outdir: "styled-system",
 	importMap: "@styled-system",
 	conditions: {
 		extend: {
 			dark: '[data-theme="dark"] &',
 			light: '[data-theme="light"] &',
+			// Base UI enter/exit transition hooks (Dialog, Popover, Menu, …).
+			// Not to be confused with `_starting`, which is CSS `@starting-style`.
+			startingStyle: "&[data-starting-style]",
+			endingStyle: "&[data-ending-style]",
 		},
 	},
 	globalCss: {
@@ -28,6 +42,21 @@ export default defineConfig({
 		"*, *::before, *::after": {
 			boxSizing: "border-box",
 		},
+		// MD3 "fade through" page transition (TanStack Router view transitions).
+		// The app chrome stays put; only the named page region animates.
+		"::view-transition-old(root), ::view-transition-new(root)": {
+			animation: "none",
+		},
+		[`::view-transition-group(${PAGE_TRANSITION_NAME})`]: {
+			animationDuration: "medium2",
+			animationTimingFunction: "emphasized",
+		},
+		[`::view-transition-old(${PAGE_TRANSITION_NAME})`]: {
+			animation: "pageExit",
+		},
+		[`::view-transition-new(${PAGE_TRANSITION_NAME})`]: {
+			animation: "pageEnter",
+		},
 	},
 	theme: {
 		breakpoints: {
@@ -37,6 +66,15 @@ export default defineConfig({
 		},
 		extend: {
 			tokens: {
+				easings: motion.easings,
+				durations: motion.durations,
+				opacity: {
+					// MD3 state layer opacities (StateLayerTokens.kt).
+					"state.hover": { value: 0.08 },
+					"state.focus": { value: 0.1 },
+					"state.pressed": { value: 0.1 },
+					"state.dragged": { value: 0.16 },
+				},
 				fonts: {
 					sans: {
 						value:
@@ -56,6 +94,28 @@ export default defineConfig({
 			semanticTokens: {
 				colors: {
 					md: createMd3SemanticColorTokens(),
+				},
+				durations: motion.springDurations,
+				animations: {
+					// MD3 focus ring: grows to 8px, then settles at 3px.
+					focusRing: {
+						value: {
+							base: `md3FocusRingGrow ${MD3_DURATIONS.short3} ${MD3_EASINGS.emphasized}, md3FocusRingShrink ${MD3_DURATIONS.long1} ${MD3_EASINGS.emphasized} ${MD3_DURATIONS.short3}`,
+							_motionReduce: "none",
+						},
+					},
+					pageEnter: {
+						value: {
+							base: `md3FadeThroughIn ${MD3_DURATIONS.medium2} ${MD3_EASINGS.emphasizedDecelerate} both`,
+							_motionReduce: "none",
+						},
+					},
+					pageExit: {
+						value: {
+							base: `md3FadeOut ${MD3_DURATIONS.short2} ${MD3_EASINGS.emphasizedAccelerate} both`,
+							_motionReduce: "none",
+						},
+					},
 				},
 				shadows: {
 					elevation0: {
@@ -100,6 +160,28 @@ export default defineConfig({
 				spin: {
 					"0%": { transform: "rotate(0deg)" },
 					"100%": { transform: "rotate(360deg)" },
+				},
+				md3FocusRingGrow: {
+					from: { outlineWidth: "0px" },
+					to: { outlineWidth: "8px" },
+				},
+				md3FocusRingShrink: {
+					from: { outlineWidth: "8px" },
+				},
+				// Fade through: incoming content waits for the outgoing fade
+				// (first 35%), then fades in while scaling up from 92%.
+				md3FadeThroughIn: {
+					"0%, 35%": { opacity: 0, transform: "scale(0.92)" },
+					"100%": { opacity: 1, transform: "scale(1)" },
+				},
+				md3FadeOut: {
+					to: { opacity: 0 },
+				},
+				// MD3 indeterminate circular progress indicator.
+				md3ProgressArc: {
+					"0%": { strokeDasharray: "1 200", strokeDashoffset: "0" },
+					"50%": { strokeDasharray: "75 200", strokeDashoffset: "-12" },
+					"100%": { strokeDasharray: "75 200", strokeDashoffset: "-99" },
 				},
 			},
 		},
